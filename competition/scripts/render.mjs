@@ -109,7 +109,9 @@ async function renderPass(browser, { label, view, viewport, size, alpha = false,
   mkdirSync(cacheDir, { recursive: true });
   const segs = SEGMENTS.map(([a, b]) => [Math.max(a, from), Math.min(b, end)]).filter(([a, b]) => b - a > 1e-6);
   const shot = async (t, small) => {
-    await page.evaluate((t) => window.render(t), t);
+    // wait two animation frames after render(t) so the capture is guaranteed to show this frame's paint
+    // (capturing straight away can return the previous frame on heavy glass scenes → duplicate + jump)
+    await page.evaluate((t) => new Promise((done) => { window.render(t); requestAnimationFrame(() => requestAnimationFrame(done)); }), t);
     const o = small ? { format: 'jpeg', quality: 70, clip: { x: 0, y: 0, width: viewport[0], height: viewport[1], scale: 0.125 / dsf } } : { format: fmt, ...(fmt === 'jpeg' ? { quality: 94 } : {}) };
     const { data } = await cdp.send('Page.captureScreenshot', { ...o, optimizeForSpeed: true, captureBeyondViewport: false, fromSurface: true });
     return Buffer.from(data, 'base64');
