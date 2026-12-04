@@ -1,5 +1,5 @@
 // 狀態保存：Firebase（登入 + Firestore 自動同步）；沒設定 Firebase 時退回 localStorage。
-import "./migrate.js?v=1.6.2";   // 舊鍵（voiceweaver_web、vw_*）→ sml_*，必須在讀 localStorage 之前
+import "./migrate.js?v=1.7.0";   // 舊鍵（voiceweaver_web、vw_*）→ sml_*，必須在讀 localStorage 之前
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged
@@ -7,7 +7,7 @@ import {
 import {
   getFirestore, doc, getDoc, setDoc, collection, addDoc, getDocs, query, orderBy, limit, where
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { t } from "./i18n.js?v=1.6.2";
+import { t } from "./i18n.js?v=1.7.0";
 
 const DEFAULTS = {
   settings: { theme: "auto", lang: "en", rate: 0.95, font: 1.0,
@@ -22,7 +22,13 @@ const DEFAULTS = {
               // 預設開——對不識字的使用者，這是發聲前唯一能攔下錯誤的一關。
               confirmCard: true,
               currency: "NTD",        // 自訂金額的預設幣別
-              style: "tech",          // 視覺風格：tech／cute／anime／minimal（同 App）
+              // 外觀只有兩組選擇（js/appearance.js）：theme light／dark（auto＝還沒選，跟系統）、
+              // material liquid（毛玻璃）／flat（不用毛玻璃）；毛玻璃時另有透明度、模糊度滑桿 0–100。
+              material: "liquid", glassTransp: 45, glassBlur: 60,
+              // 視覺輔助：standard 一般長輩／colorblind 色盲友善／lowvision 瞎子（極度低視力）
+              vision: "standard",
+              // 觸感回饋（js/feedback.js）：400–2000Hz 中頻提示音、震動；低視力模式會自動打開
+              tapSound: false, haptics: true,
               highContrast: false,    // 高對比（無障礙）：純黑底＋高彩文字
               currentLocationTag: "", // 最近一次定位的地點標籤（圖卡推薦排序的情境加成用）
               // 網頁端聲波比對。**預設關閉。**
@@ -189,6 +195,13 @@ function migrate(d){
 }
 function applyLoaded(d){
   state.settings = { ...DEFAULTS.settings, ...(d.settings||{}) };
+  // 1.7.0：不再分視覺風格（科技／可愛／動漫／簡約都移除），只剩深淺色＋毛玻璃開關。
+  // 舊資料的 style 一律清掉；舊的「霧面玻璃」併進「毛玻璃」。
+  delete state.settings.style; delete state.settings.glassIntro;
+  if(state.settings.material === "frost") state.settings.material = "liquid";
+  if(state.settings.material !== "flat") state.settings.material = "liquid";
+  // 舊的「高對比模式」勾選＝新的「低視力」
+  if(state.settings.highContrast && state.settings.vision === "standard") state.settings.vision = "lowvision";
   state.apiKeys  = { ...DEFAULTS.apiKeys,  ...(d.apiKeys||{}) };
   state.llmApis  = Array.isArray(d.llmApis) ? d.llmApis : [];
   state.imageApis= Array.isArray(d.imageApis) ? d.imageApis : [];
@@ -483,7 +496,7 @@ function getLocalRehab(){ try{ return JSON.parse(localStorage.getItem(LS+"_rehab
 
 // Drive 用動態 import：drive.js 反過來要 store.js 的 driveToken，
 // 靜態互相 import 會踩到模組初始化順序。順便也讓沒用到 Drive 的人不必載這段。
-async function _drive(){ return import("./drive.js?v=1.6.2"); }
+async function _drive(){ return import("./drive.js?v=1.7.0"); }
 
 /**
  * 專屬聲音（語音模型）清單，直接從 Drive 讀。

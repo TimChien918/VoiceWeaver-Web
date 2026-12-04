@@ -5,18 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>語織者 VoiceWeaver｜網頁版</title>
 <meta name="description" content="語織者 VoiceWeaver：中風失語者的 AI 溝通與居家復健系統。把散落的碎詞拾起，重組成自然的句子，由患者本人確認後說出口；並提供 AAC 圖卡、語音復健、復健軌跡與危機介入。" />
-<!-- 圖示：雙手（下方的弧）捧起一個對話框＝「把散落的話語拾起來」。inline SVG 免多一個檔案、也免多一次請求。 -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6f5e'/%3E%3Cpath d='M16 9h32a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H34l-7 6v-6H16a6 6 0 0 1-6-6V15a6 6 0 0 1 6-6z' fill='%23fff'/%3E%3Ccircle cx='22' cy='21' r='3' fill='%232f6f5e'/%3E%3Ccircle cx='32' cy='21' r='3' fill='%232f6f5e'/%3E%3Ccircle cx='42' cy='21' r='3' fill='%232f6f5e'/%3E%3Cpath d='M9 43c5 14 41 14 46 0' fill='none' stroke='%23ffd27a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+<!-- 圖示：官方 App 圖標（藍綠與暖橘的絲線交織、中間長出一株新芽），assets/brand/ 下有各尺寸。 -->
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/app-icon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/app-icon-192.png" />
+<link rel="apple-touch-icon" href="assets/brand/app-icon-180.png" />
+<link rel="manifest" href="manifest.json" />
+<!-- iPad／iPhone「加入主畫面」後全螢幕執行（現場實拍時沒有網址列穿幫） -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="VoiceWeaver" />
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 <!-- 這一版是哪一版。由 tools/stamp-version.py 跟著 ?v= 一起更新。
      沒有這個東西的話，「網頁到底有沒有更新」誰都答不出來——只能猜快取、猜部署，
      而每猜一次就是使用者再白試一次。畫面右下角會顯示它，錯誤訊息也會帶著它。 -->
-<meta name="app-version" content="1.6.2" />
+<meta name="app-version" content="1.7.0" />
 <!-- 品牌字體 Noto Sans TC（依字元切片下載，只抓畫面用到的字）。連不到時 style.css 的字體堆疊
      會退回各平台系統中文字，日文、韓文介面另有各自的後備。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&amp;display=swap" />
-<link rel="stylesheet" href="style.css?v=1.6.2" />
+<link rel="stylesheet" href="style.css?v=1.7.0" />
+<!-- 晶透風格（預設）：Apple 極簡＋可調 Liquid Glass。只在 html[data-style="glass"] 時生效。 -->
+<link rel="stylesheet" href="css/glass.css?v=1.7.0" />
 </head>
 <body>
   <!-- 登入閘＝品牌開場。深綠底上漂著幾個「碎詞」，一條暖黃絲線穿過畫面：
@@ -42,9 +54,8 @@
         </ul>
       </div>
       <div class="login-card">
-        <!-- 與分頁圖示同一個圖：對話框＋三個碎詞＋暖黃絲線。inline SVG 才能讓三個點依序浮現、絲線織進來。
-             aria-hidden：旁邊的 h1 已經念出產品名，讀屏不必念兩次。 -->
-        <div class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6f5e"/><path d="M16 9h32a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H34l-7 6v-6H16a6 6 0 0 1-6-6V15a6 6 0 0 1 6-6z" fill="#fff"/><circle class="lm-dot" cx="22" cy="21" r="3" fill="#2f6f5e"/><circle class="lm-dot" cx="32" cy="21" r="3" fill="#2f6f5e"/><circle class="lm-dot" cx="42" cy="21" r="3" fill="#2f6f5e"/><path class="lm-thread" d="M9 43c5 14 41 14 46 0" pathLength="1" fill="none" stroke="#ffd27a" stroke-width="5" stroke-linecap="round"/></svg></div>
+        <!-- 主 Logo：聲波＋新芽（官方標誌）。alt 留空：旁邊的 h1 已經念出產品名，讀屏不必念兩次。 -->
+        <div class="logo"><img class="logo-img" src="assets/brand/logo-mark.png" alt="" width="160" height="160" decoding="async" /></div>
       <h1 data-i18n="app.name">語織者 VoiceWeaver</h1>
       <p class="muted" data-i18n="login.tagline">中風失語者的 AI 溝通與居家復健系統</p>
       <!-- 最簡入口：一顆大按鈕直接開始（免帳號）；Google 登入給照護者做跨裝置同步 -->
@@ -506,16 +517,45 @@
         </div>
         <div class="card" data-setkey="prefs">
           <h3 data-i18n="set.prefs">偏好</h3>
-          <label class="lbl" data-i18n="set.theme">介面主題</label>
-          <select id="s_theme"><option value="auto" data-i18n="theme.auto">跟隨系統</option><option value="light" data-i18n="theme.light">淺色</option><option value="dark" data-i18n="theme.dark">深色</option></select>
-          <label class="lbl" data-i18n="set.style">視覺風格</label>
-          <select id="s_style">
-            <option value="tech" data-i18n="style.tech">科技風</option>
-            <option value="cute" data-i18n="style.cute">可愛風</option>
-            <option value="anime" data-i18n="style.anime">動漫風</option>
-            <option value="minimal" data-i18n="style.minimal">簡約風</option>
-          </select>
-          <p id="styleBlurb" class="tiny muted" style="margin:4px 0 0"></p>
+          <!-- 外觀（js/appearance.js）：深淺色、晶透風格的材質三段＋透明度／模糊度滑桿。
+               比賽演示系統會直接操作這幾個控制項（s_themeSeg、s_material、s_glassTransp、s_glassBlur）。
+               只有「淺色／深色」與「毛玻璃／不用毛玻璃」兩組選擇，沒有其他視覺風格，
+               改 id 前先跟演示那邊對好。 -->
+          <label id="lbl_theme" class="lbl" data-i18n="set.theme">介面主題</label>
+          <div id="s_themeSeg" class="ap-seg" role="radiogroup" aria-labelledby="lbl_theme">
+            <button type="button" role="radio" data-theme-opt="light"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span data-i18n="theme.light">淺色</span></button>
+            <button type="button" role="radio" data-theme-opt="dark"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 1 1 9.8 4a6.5 6.5 0 0 0 10.2 10.2z"/></svg><span data-i18n="theme.dark">深色</span></button>
+          </div>
+          <select id="s_theme" class="ap-native" aria-hidden="true" tabindex="-1"><option value="auto" data-i18n="theme.auto">跟隨系統</option><option value="light" data-i18n="theme.light">淺色</option><option value="dark" data-i18n="theme.dark">深色</option></select>
+          <div class="ap-material">
+            <label id="lbl_material" class="lbl" data-i18n="ap.material">玻璃效果</label>
+            <div id="s_material" class="ap-seg" role="radiogroup" aria-labelledby="lbl_material">
+              <button type="button" role="radio" data-material="liquid"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M7.5 15.5 15.5 7.5M11 17l6-6" opacity=".55"/></svg><span data-i18n="ap.liquid">毛玻璃</span></button>
+              <button type="button" role="radio" data-material="flat"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor"/></svg><span data-i18n="ap.flat">不用毛玻璃</span></button>
+            </div>
+            <div class="ap-preview" aria-hidden="true"><div class="ap-preview-glass">Aa 你好</div></div>
+            <div id="ap_sliders" class="ap-sliders">
+            <div class="ap-row"><label class="lbl" for="s_glassTransp" data-i18n="ap.transp">透明度</label><span id="glassTranspVal" class="ap-val"></span></div>
+            <input id="s_glassTransp" type="range" min="0" max="100" step="1" />
+            <div class="ap-row"><label class="lbl" for="s_glassBlur" data-i18n="ap.blur">模糊度</label><span id="glassBlurVal" class="ap-val"></span></div>
+            <input id="s_glassBlur" type="range" min="0" max="100" step="1" />
+            </div>
+            <p class="tiny muted ap-hint" data-i18n="ap.hint">看不清楚時選「不用毛玻璃」，就像 iPhone 的「降低透明度」。</p>
+          </div>
+          <label id="lbl_vision" class="lbl" data-i18n="vis.title">視覺輔助</label>
+          <div id="s_vision" class="ap-seg" role="radiogroup" aria-labelledby="lbl_vision">
+            <button type="button" role="radio" data-vision="standard"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="vis.standard">一般</span></button>
+            <button type="button" role="radio" data-vision="colorblind"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><path d="M17 3.5l3.8 7h-7.6z"/><circle cx="7" cy="17" r="3.5"/><path d="M14 14h7v7h-7z" fill="currentColor"/></svg><span data-i18n="vis.colorblind">色盲友善</span></button>
+            <button type="button" role="radio" data-vision="lowvision"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="currentColor"/><path d="M12 3.5v17" stroke="var(--card,#fff)" stroke-width="2.5"/></svg><span data-i18n="vis.lowvision">低視力</span></button>
+          </div>
+          <p class="tiny muted ap-hint" data-i18n="vis.hint">色盲友善：改用青藍、琥珀橙、紫色，並加上形狀與粗框。低視力：黑底黃白粗框、超大字，自動關閉毛玻璃。</p>
+          <label class="row"><input id="s_tapSound" type="checkbox" />
+            <span><span data-i18n="fb.sound">點擊提示音</span>
+            <br><span class="tiny muted" data-i18n="fb.soundDesc">柔和的中頻「嗒」聲，音量固定、不刺耳；沒有語音。</span></span></label>
+          <label class="row"><input id="s_haptics" type="checkbox" />
+            <span><span data-i18n="fb.haptics">震動回饋</span>
+            <br><span class="tiny muted" data-i18n="fb.hapticsDesc">按下時手機輕震一下（支援的 Android 手機）。</span></span></label>
+
           <label class="row"><input id="s_head" type="checkbox" />
             <span><span data-i18n="set.headControl">鼻子頭控</span>
             <br><span class="tiny muted" data-i18n="set.headControlDesc">前鏡頭追鼻尖，轉頭移動游標，停在按鈕上約一秒自動點擊。</span></span></label>
@@ -523,9 +563,6 @@
           <input id="s_headSens" type="range" min="0.4" max="2.5" step="0.1" />
           <button id="s_headRecenter" class="btn ghost block" data-i18n="set.headRecenter">重新置中（頭部歸零）</button>
           <p id="headStatus" class="tiny muted" style="margin:6px 0 0"></p>
-          <label class="row"><input id="s_contrast" type="checkbox" />
-            <span><span data-i18n="set.highContrast">高對比模式</span>
-            <br><span class="tiny muted" data-i18n="set.highContrastDesc">純黑底＋高彩文字，視力弱者用。</span></span></label>
           <label class="lbl" data-i18n="set.lang">語言（介面＋朗讀）</label>
           <select id="s_lang"><option value="zh-TW">中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option></select>
           <label class="lbl"><span data-i18n="set.rate">朗讀語速</span> <span id="rateVal" class="muted"></span></label>
@@ -730,7 +767,7 @@
 
   <!-- 你的 Firebase 設定（複製 config.example.js 為 config.js 並填入）。沒有 config.js 時為純本機模式。 -->
   <script>window.__FIREBASE_CONFIG__ = null;</script>
-  <script src="config.js?v=1.6.2" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
-  <script type="module" src="js/app.js?v=1.6.2"></script>
+  <script src="config.js?v=1.7.0" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
+  <script type="module" src="js/app.js?v=1.7.0"></script>
 </body>
 </html>

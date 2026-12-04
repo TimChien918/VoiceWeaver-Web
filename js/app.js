@@ -1,38 +1,40 @@
-import "./migrate.js?v=1.6.2";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
-import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, ensurePairCode, pushNgrokBridge, listVoices, reauthorizeDrive, needsDriveReauth, isBenignAuthError, accountEmail, switchAccount, needsScopeUpgrade } from "./store.js?v=1.6.2";
-import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.6.2";
-import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.6.2";
+import "./migrate.js?v=1.7.0";   // 必須第一個：舊鍵 voiceweaver_web*／vw_* → sml_* 的本機資料搬遷，要在任何模組讀 localStorage 之前跑
+import { state, newId, initAuth, loginGoogle, loginAnon, logout, save, addHistory, listHistory, toggleFavorite, ensurePairCode, pushNgrokBridge, listVoices, reauthorizeDrive, needsDriveReauth, isBenignAuthError, accountEmail, switchAccount, needsScopeUpgrade } from "./store.js?v=1.7.0";
+import { LLM_PROVIDERS, IMAGE_PROVIDERS, TTS_PROVIDERS, TTS_VOICES, testEntry, hasCloudTts } from "./providers.js?v=1.7.0";
+import { initShared, sharedAvailable, sharedUsage, campaignActive, campaignStart, campaignEnd, campaignPersonal, campaignBoth } from "./shared.js?v=1.7.0";
 import { WEBGPU_MODELS, webgpuSupported, probeWebgpu, webgpuEnabled, setWebgpuEnabled, webgpuModel,
-         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.6.2";
-import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.6.2";
-import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.6.2";
-import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES } from "./aac.js?v=1.6.2";
-import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.6.2";
-import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.6.2";
-import { bindTap } from "./interaction.js?v=1.6.2";
-import { orderCards } from "./predict.js?v=1.6.2";
-import { bankFor } from "./clinical.js?v=1.6.2";
-import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.6.2";
-import { openCrisis, setupCrisis } from "./crisis.js?v=1.6.2";
-import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.6.2";
-import { preloadZhConv, toTraditionalSync } from "./zhconv.js?v=1.6.2";
-import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.6.2";
-import { setupHeadControl } from "./headcontrol.js?v=1.6.2";
-import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.6.2";
-import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.6.2";
-import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.6.2";
-import { setupReport, loadReport, setReportToast } from "./report.js?v=1.6.2";
-import { detectLocalTts, localVoices, localSwitch, localCatalog, localPrepare, localComputeEnabled, localHas } from "./localtts.js?v=1.6.2";
-import "./i18n-sml.js?v=1.6.2";
-import "./i18n-admin.js?v=1.6.2";
-import "./i18n-ui.js?v=1.6.2";
+         setWebgpuModel, webgpuReady, webgpuLoading, loadWebgpu, onWebgpuProgress } from "./webgpu.js?v=1.7.0";
+import { reconstruct, composeAac, hasAnyLlmKey, classifyCrisisIntent } from "./llm.js?v=1.7.0";
+import { speak, speakNow, speakIn, listen, sttSupported, setSpeechToast } from "./speech.js?v=1.7.0";
+import { AAC_CATS, CAT_EMOJI, cardsOfCat, allCards, searchCards, CURRENCIES } from "./aac.js?v=1.7.0";
+import { feed as rankFeed, rankWithin, recordUse, activeItemCount } from "./aacrank.js?v=1.7.0";
+import { setupKiosk, enterKiosk } from "./kiosk.js?v=1.7.0";
+import { bindTap } from "./interaction.js?v=1.7.0";
+import { orderCards } from "./predict.js?v=1.7.0";
+import { bankFor } from "./clinical.js?v=1.7.0";
+import { markFirstSpeak, recordCandidateChoice, recordUndo, recordInputSource } from "./behavior.js?v=1.7.0";
+import { openCrisis, setupCrisis } from "./crisis.js?v=1.7.0";
+import { classifyRisk, containsCrisisSignal } from "./safety.js?v=1.7.0";
+import { preloadZhConv, toTraditionalSync } from "./zhconv.js?v=1.7.0";
+import { setupStory, renderStory, setStoryToast } from "./story.js?v=1.7.0";
+import { setupHeadControl } from "./headcontrol.js?v=1.7.0";
+import { startAudioCapture, stopAndInterpret, cancelAudioCapture, isRecording, hasNativeAudio } from "./audiodirect.js?v=1.7.0";
+import { generateImage, intentPrompt, detectLocation, recognizePhoto, telegramNotify } from "./extras.js?v=1.7.0";
+import { setupRehab, renderRehabLogs, setRehabToast } from "./rehab.js?v=1.7.0";
+import { setupReport, loadReport, setReportToast } from "./report.js?v=1.7.0";
+import { detectLocalTts, localVoices, localSwitch, localCatalog, localPrepare, localComputeEnabled, localHas } from "./localtts.js?v=1.7.0";
+import "./i18n-sml.js?v=1.7.0";
+import "./i18n-admin.js?v=1.7.0";
+import "./i18n-ui.js?v=1.7.0";
 // 版面互動與動畫（首頁、導覽指示器、載入動畫…）。只讀 DOM、不碰狀態，拿掉也不影響功能。
-import "./ui.js?v=1.6.2";
-import { applyI18n, t } from "./i18n.js?v=1.6.2";
-import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.6.2";
-import { setupVoiceConsent, renderVoiceConsent, requestVoiceConsent, hasVoiceConsent, onVoiceConsentChange } from "./consent.js?v=1.6.2";
-import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.6.2";
-import { setupDemo } from "./demo.js?v=1.6.2";
+import "./ui.js?v=1.7.0";
+import { applyAppearance, setupAppearance } from "./appearance.js?v=1.7.0";
+import { setupFeedback } from "./feedback.js?v=1.7.0";
+import { applyI18n, t } from "./i18n.js?v=1.7.0";
+import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.7.0";
+import { setupVoiceConsent, renderVoiceConsent, requestVoiceConsent, hasVoiceConsent, onVoiceConsentChange } from "./consent.js?v=1.7.0";
+import { setupA11yScan, renderA11yScan } from "./a11yscan.js?v=1.7.0";
+import { setupDemo } from "./demo.js?v=1.7.0";
 
 const $ = (s)=>document.querySelector(s);
 const $$ = (s)=>document.querySelectorAll(s);
@@ -70,23 +72,13 @@ function applyTheme(){
   const t = state.settings.theme;
   if(t==="auto") el.removeAttribute("data-theme");
   else el.setAttribute("data-theme", t);
-  // 視覺風格（科技／可愛／動漫／簡約，同 App）。
-  // 科技風＝不覆寫顏色，深淺完全由上面的 theme 決定（跟隨系統／淺色／深色都有效）。
-  // 其餘三種本身就綁定了深淺（可愛與簡約是淺色、動漫是深色），套用時才移除
-  // data-theme，避免深淺設定跟風格互相打架。
-  const style = state.settings.style || "tech";
-  if(style === "tech"){
-    el.removeAttribute("data-style");
-  }else{
-    el.setAttribute("data-style", style);
-    el.removeAttribute("data-theme");
-  }
+  // 只有一種外觀（晶透）：深淺色＋毛玻璃開關。舊版的科技／可愛／動漫／簡約風格已移除。
+  el.setAttribute("data-style", "glass");
   // 高對比是無障礙保底，壓過任何風格
   if(state.settings.highContrast) el.setAttribute("data-contrast","high");
   else el.removeAttribute("data-contrast");
   el.style.setProperty("--font", (state.settings.font||1)+"rem");
-  const blurb = $("#styleBlurb");
-  if(blurb) blurb.textContent = t2("blurb."+style);
+  applyAppearance(state);   // 材質＋透明度／模糊度，並通知演示系統（vw:appearance）
 }
 // applyTheme 在 t() 之前就會被呼叫（初始化順序），包一層避免未定義時炸掉
 function t2(k){ try{ return t(k); }catch{ return ""; } }
@@ -129,7 +121,6 @@ function fillSettings(){
   $("#s_rate").value = state.settings.rate; $("#rateVal").textContent = state.settings.rate+"x";
   $("#s_font").value = state.settings.font; $("#fontVal").textContent = state.settings.font+"x";
   if($("#s_confirmCard")) $("#s_confirmCard").checked = state.settings.confirmCard !== false;
-  if($("#s_style")) $("#s_style").value = state.settings.style || "tech";
   if($("#s_contrast")) $("#s_contrast").checked = !!state.settings.highContrast;
   if($("#k_familyPhone")) $("#k_familyPhone").value = state.settings.familyPhone || "";
   // 使用模式（依嚴重程度）三段選單 + 重度退出 PIN
@@ -383,7 +374,12 @@ function bindSettings(){
   $("#s_rate").addEventListener("input", e=>{ state.settings.rate=+e.target.value; $("#rateVal").textContent=e.target.value+"x"; save(); });
   $("#s_font").addEventListener("input", e=>{ state.settings.font=+e.target.value; $("#fontVal").textContent=e.target.value+"x"; applyTheme(); save(); });
   $("#s_confirmCard")?.addEventListener("change", e=>{ state.settings.confirmCard = e.target.checked; save(); });
-  $("#s_style")?.addEventListener("change", e=>{ state.settings.style = e.target.value; applyTheme(); save(); });
+  setupAppearance({ state, save, applyTheme });
+  setupFeedback({ state });
+  // 觸感回饋兩個開關
+  const fb = (id, key) => { const el = $(id); if(!el) return; el.checked = !!state.settings[key];
+    el.addEventListener("change", e=>{ state.settings[key] = e.target.checked; save(); }); };
+  fb("#s_tapSound", "tapSound"); fb("#s_haptics", "haptics");
   $("#s_contrast")?.addEventListener("change", e=>{ state.settings.highContrast = e.target.checked; applyTheme(); save(); });
   $("#k_familyPhone")?.addEventListener("input", e=>{ state.settings.familyPhone = e.target.value.trim(); save(); });
   // 使用模式（三段選單在 renderSevModes 內綁 tap）＋重度退出 PIN
@@ -1674,7 +1670,7 @@ async function renderVoices(){
           >${escapeHtml(t("set.voicesReauth"))}</button></p>`);
     }
     try{
-      const drive = await import("./drive.js?v=1.6.2");
+      const drive = await import("./drive.js?v=1.7.0");
       const d = await drive.diagnoseVoiceModels();
       // 同名根要先講。有兩個 Speak-My-Life 時，底下那些「沒有 Models」之類的
       // 描述全部都是在講錯的那一個資料夾，先看到它才不會被帶去修錯的地方。

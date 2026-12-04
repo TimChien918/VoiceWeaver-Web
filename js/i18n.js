@@ -407,7 +407,7 @@ export const STRINGS = {
   "set.confirmCard":     { "zh-TW":"AAC 確認卡", "en":"AAC confirm card", "ja":"AAC 確認カード", "ko":"AAC 확인 카드" },
   "set.confirmCardDesc": { "zh-TW":"組句後跳出大圖卡供確認，按「對」才朗讀。", "en":"Shows a big card to confirm after composing; speaks only after you tap Yes.", "ja":"文の生成後に大カードで確認、「はい」で読み上げ。", "ko":"문장 구성 후 큰 카드로 확인, '네'를 눌러야 읽습니다." },
   "set.style":  { "zh-TW":"視覺風格", "en":"Visual style", "ja":"ビジュアルスタイル", "ko":"비주얼 스타일" },
-  "style.tech": { "zh-TW":"語織者（預設）", "en":"VoiceWeaver (default)", "ja":"VoiceWeaver（既定）", "ko":"VoiceWeaver (기본)" },
+  "style.tech": { "zh-TW":"語織者經典", "en":"VoiceWeaver Classic", "ja":"VoiceWeaver クラシック", "ko":"VoiceWeaver 클래식" },
   "style.cute": { "zh-TW":"可愛風", "en":"Cute", "ja":"かわいい", "ko":"큐트" },
   "style.anime":{ "zh-TW":"動漫風", "en":"Anime", "ja":"アニメ", "ko":"애니메" },
   "style.minimal":{ "zh-TW":"簡約風", "en":"Minimal", "ja":"ミニマル", "ko":"미니멀" },
