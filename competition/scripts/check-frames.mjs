@@ -60,7 +60,8 @@ for (const p of [...series].sort((a, b) => b.d - a.d)) { if (peaks.length >= 8) 
 peaks.sort((a, b) => a.t - b.t);
 for (const p of peaks) {
   const a = Math.max(0, p.t - 3 / fps);
-  ff(['-ss', String(a), '-i', VIDEO, '-frames:v', '1', '-vf', `scale=480:-2${hasDrawtext ? ',' + stamp : ''},tile=6x1:padding=4:color=white`, '-q:v', '3', join(DIR, `B_peak_${fmtT(p.t)}s.jpg`)]);
+  const st = `drawtext=text='%{pts\\:hms\\:${a.toFixed(3)}}':x=12:y=12:fontsize=22:fontcolor=white:box=1:boxcolor=black@0.6`;
+  ff(['-ss', String(a), '-i', VIDEO, '-frames:v', '1', '-vf', `scale=480:-2${hasDrawtext ? ',' + st : ''},tile=6x1:padding=4:color=white`, '-q:v', '3', join(DIR, `B_peak_${fmtT(p.t)}s.jpg`)]);
 }
 check('B', '畫面變化最大的 8 個位置逐格精抽', true, peaks.map((p) => `${p.t.toFixed(2)}s`).join('、'));
 // flicker = an isolated one-frame spike (both neighbours calm)

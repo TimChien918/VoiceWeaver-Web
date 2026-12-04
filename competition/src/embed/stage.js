@@ -159,7 +159,7 @@ class Cast {
       const sh = { x: hip.x + so.x, y: hip.y + so.y };
       const mine = (key) => { const p = target(key); return p && (p.x < mid) === (i === 0) ? p : null; };
       x.fig.pose(solvePose(t, i, x.acts, () => sh, mine, sl.mirror, layout.edges ? { s, edgeX: layout.edges[i] } : null));
-      const e = cw * cw * springStep(t - 0.15 - i * 0.14, { response: 1.0 }) * (1 - smooth((t - 77.7 - i * 0.05) / 0.9));
+      const e = smooth((cw - 0.55) / 0.45) * springStep(t - 0.15 - i * 0.14, { response: 1.0 }) * (1 - smooth((t - 77.7 - i * 0.05) / 0.9));
       css(x.fig.el, 'opacity', String(f(e)));
       css(x.fig.el, 'transform', `translate(${f(sl.x - 170 * s, 2)}px, ${f(floor - 532 * s + (1 - e) * 40, 2)}px) scale(${f(s, 4)})`);
     });
