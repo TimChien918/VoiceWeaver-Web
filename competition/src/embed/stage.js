@@ -159,7 +159,7 @@ class Cast {
       const sh = { x: hip.x + so.x, y: hip.y + so.y };
       // side weight instead of a hard split, so a target that slides across the middle (page push) is handed
       // from one person to the other smoothly rather than snapping
-      const mine = (key) => { const p = target(key); if (!p) return null; const w = smooth(((i === 0 ? mid - p.x : p.x - mid) + 90) / 180); return w > 0.001 ? { ...p, w } : null; };
+      const mine = (key) => { const p = target(key); if (!p) return null; const w = smooth(((i === 0 ? mid - p.x : p.x - mid) + 90) / 90); return w > 0.001 ? { ...p, w } : null; };
       x.fig.pose(solvePose(t, i, x.acts, () => sh, mine, sl.mirror, layout.edges ? { s, edgeX: layout.edges[i] } : null));
       const e = smooth((cw - 0.55) / 0.45) * springStep(t - 0.15 - i * 0.14, { response: 1.0 }) * (1 - smooth((t - 77.7 - i * 0.05) / 0.9));
       css(x.fig.el, 'opacity', String(f(e)));
