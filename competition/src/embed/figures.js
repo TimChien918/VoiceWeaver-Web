@@ -102,10 +102,11 @@ export function solvePose(t, i, acts, shoulderWorld, target, mirror, ik) {
   let wsum = 0, ang = 0, bsum = 0;
   for (const p of acts) {
     if (p.type !== 'point') continue;
-    const k = win(t, p.a, p.b, { response: 0.75 });
-    if (k <= 0.001) continue;
+    const k0 = win(t, p.a, p.b, { response: 0.75 });
+    if (k0 <= 0.001) continue;
     const tg = target(p.key);
     if (!tg) continue;
+    const k = k0 * (tg.w ?? 1); // side weight: a target sliding across the middle hands over smoothly
     const sh = shoulderWorld();
     let dx = tg.x - sh.x, dy = tg.y - sh.y;
     let pb = 4, pa;
