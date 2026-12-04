@@ -17,6 +17,8 @@ import { renderWav, LiveAudio } from './audio.js';
 import { Player } from './player.js';
 import { LiveController, bindTouch } from './live.js';
 import * as bridge from './bridge.js';
+import { FilmView } from './filmview.js';
+import { FILM_DUR, filmSounds } from './film.js';
 
 const q = new URLSearchParams(location.search);
 const MODE = q.get('render') === '1' ? 'render' : q.get('mode') || 'live';
@@ -65,12 +67,23 @@ function fluid() {
 // ───────── render mode ─────────
 if (MODE === 'render') {
   const name = q.get('view') || 'mix';
+  const FILM = q.get('film') === '1'; // the 297 s competition film (film.js); otherwise the 79 s demo plates
   mount(name, { framed, touch: q.get('touch') !== '0' });
   if (name === 'web' && !framed) view.setHeight(720);
-  window.DUR = DUR;
+  if (FILM) {
+    const film = new FilmView(view, { portrait: view.W < view.H, b3d: q.get('b3d') || '', fps: Number(q.get('fps')) || 60 });
+    outer.replaceChildren(film.el);
+    window.__demoView = view;
+    view = film;
+    window.DUR = FILM_DUR;
+    window.render = (t) => film.render(t);
+    window.renderAudio = () => renderWav(48000, FILM_DUR, filmSounds((id) => film.scenes[id].sounds()));
+  } else {
+    window.DUR = DUR;
+    window.render = (t) => { t = ((t % DUR) + DUR) % DUR; const s = stateAt(t); applyRoot(s, 1); view.render(t, s); };
+    window.renderAudio = () => renderWav(48000, DUR);
+  }
   window.__view = view; // read-only handle for scripts/check-frames.mjs
-  window.render = (t) => { t = ((t % DUR) + DUR) % DUR; const s = stateAt(t); applyRoot(s, 1); view.render(t, s); };
-  window.renderAudio = () => renderWav(48000, DUR);
   // Segment fingerprint for the renderer's cache: everything that can reach the pixels (visible elements'
   // inline style, classes, text, image sources, plus the root's tokens). Deterministic, unlike GPU raster.
   window.frameState = () => {

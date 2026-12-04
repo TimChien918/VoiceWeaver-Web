@@ -67,10 +67,10 @@ const SFX = {
 };
 
 // ───────── Offline render → 16-bit PCM WAV (base64) for the master mux ─────────
-export async function renderWav(sampleRate = 48000, dur = DUR) {
+export async function renderWav(sampleRate = 48000, dur = DUR, events = soundEvents()) {
   const ctx = new OfflineAudioContext(2, Math.ceil(dur * sampleRate), sampleRate);
   const { input } = chain(ctx);
-  for (const e of soundEvents()) SFX[e.kind]?.(ctx, input, Math.max(0, e.t));
+  for (const e of events) SFX[e.kind]?.(ctx, input, Math.max(0, e.t));
   const buf = await ctx.startRendering();
   return toWavBase64(buf);
 }

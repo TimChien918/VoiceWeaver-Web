@@ -1,0 +1,13 @@
+// Placeholder — replaced by the scene's real implementation (DIRECTOR.md §2).
+import { h, header, rise, enter } from './common.js';
+export default class CrisisScene {
+  static id = 'crisis';
+  static dur = 20;
+  constructor({ portrait }) {
+    this.portrait = portrait;
+    this.head = header('shield', '危機求助');
+    this.el = h('div', { class: 'scn scn-crisis' }, this.head);
+  }
+  render(lt) { enter(this.head, rise(lt, 0.1)); }
+  sounds() { return []; }
+}

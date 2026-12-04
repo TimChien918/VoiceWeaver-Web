@@ -1,0 +1,20 @@
+/* Film scenes: shared host + primitives. Design canvas 1920×1080 (landscape) / 1080×2448 (portrait). */
+.film { position: absolute; inset: 0; overflow: hidden; }
+.film > .film-inner { position: absolute; left: 0; top: 0; }
+.scn-host { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--font); }
+.scn-host.port { width: 1080px; height: 2448px; }
+.scn-host.land { width: 1920px; height: 1080px; }
+.scn { position: absolute; inset: 0; }
+.scn * { box-sizing: border-box; }
+
+.scn-head { position: absolute; left: 0; right: 0; top: 56px; display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 44px; font-weight: 700; letter-spacing: .02em; }
+.port .scn-head { top: 120px; font-size: 56px; }
+.scn-head-ic { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--hair); color: var(--accent-text); }
+
+.scn-tap { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 50; }
+.scn-tap > i { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%; border: 4px solid var(--accent); }
+.scn-tap > b { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in oklab, var(--accent) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--solid) 80%, transparent); }
+
+/* Thread wipe between shots */
+.film-weave { position: absolute; inset: 0; pointer-events: none; z-index: 90; overflow: visible; }
+.film-weave path { fill: none; stroke-linecap: round; }
