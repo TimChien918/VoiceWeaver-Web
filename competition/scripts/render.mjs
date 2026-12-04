@@ -3,19 +3,29 @@
 //
 //   npm run render:preview   → 1080p 30fps  (competition-deliverables/preview/)
 //   npm run render:master    → 4K UHD 60fps (competition-deliverables/full-master, clips-16x9, clips-phone-vertical)
-//   flags: --only=mix,stage,ui,phone   --no-alpha (skip ProRes 4444)   --from=12 --to=20 (test a range)
+//   flags: --only=mix,stage,ui,phone,layers   --no-alpha (skip ProRes 4444)   --from=12 --to=20 (test a range)
+//          --force (ignore the segment cache and re-render every segment)
+//
+// Segmented rendering: every pass is cut at the storyboard keyframes (chapters, 有人/無人 switches, phone
+// close-ups). Each segment is its own encode in competition-deliverables/.cache/, with a fingerprint of
+// the visible scene state at probe frames. On the next run only segments whose fingerprint changed are re-rendered; the rest
+// are reused, then all segments are joined losslessly (concat, -c copy) and the audio is muxed once.
+// Segments share no state: every frame is render(t) from scratch, so nothing from a previous frame survives.
 //
 // Outputs (虛實混剪 = iPad live footage + these 4K plates, cut in DaVinci Resolve):
 //   full-master/full_complete_demo_4k.mp4            reference cut: stage + phone close-ups, 有人物/無人物 segments
 //   clips-16x9/with-figures/  stage_*.mp4             有人物指向版: silhouettes point at the screen (every chapter)
 //   clips-16x9/ui-only/       ui16_*.mp4 + _alpha.mov 無人物純介面版: the web UI full-bleed, no stage margins
 //   clips-phone-vertical/     phone_*.mp4 + _alpha.mov ROG Phone 5s 20.4:9 (1694×3840), framed alpha for 3D flips
+//   clips-16x9/layers/        figures_alpha.mov       人物指向層 (only the silhouettes, same timing as the master)
+//                             device3d_alpha.mov      3D 轉場層 (the display swinging in 3D ↔ flat 2D full-bleed)
 //
 // M1-safe by design: ONE browser, ONE page, frames rendered strictly in sequence (concurrency = 1),
 // each screenshot piped straight into FFmpeg's stdin with back-pressure — no PNG files ever touch the disk.
 import { chromium } from 'playwright';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, existsSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -31,13 +41,20 @@ const flag = (n) => argv.includes(`--${n}`);
 const opt = (n, d) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.split('=')[1] : d; };
 const MASTER = flag('master');
 const ALPHA = !flag('no-alpha');
-const ONLY = opt('only', 'mix,stage,ui,phone').split(',');
+const ONLY = opt('only', 'mix,stage,ui,phone,layers').split(',');
+const FORCE = flag('force');
 
 // Profiles. Master = DaVinci Resolve (free, macOS) friendly: UHD, CFR 60, H.264 High 8-bit 4:2:0 bt709,
 // CRF 12, closed 0.5 s GOP for smooth scrubbing, faststart, AAC 48 kHz 320 kbps.
 const P = MASTER
   ? { name: 'master', fps: 60, stage: [3840, 2160], phone: [1694, 3840], img: 'png', crf: 12, preset: 'slow' }
   : { name: 'preview', fps: 30, stage: [1920, 1080], phone: [846, 1920], img: 'jpeg', crf: 20, preset: 'veryfast' };
+
+const TL = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'embed', 'timeline.js')).href);
+// Keyframes = every point where the storyboard changes shot: chapters, 有人/無人, phone close-ups.
+const KEYS = [...new Set([0, TL.DUR, ...TL.CHAPTERS.map((c) => c.t0), ...TL.CAST_SEGMENTS.flatMap((c) => [c.t0, c.t1]), ...TL.CLOSEUPS.flat()]
+  .map((x) => Math.round(x * 10) / 10))].filter((x) => x >= 0 && x <= TL.DUR).sort((a, b) => a - b);
+export const SEGMENTS = KEYS.slice(0, -1).map((a, i) => [a, KEYS[i + 1]]);
 
 const CHAPTERS = [
   ['01_intro', 0, 5], ['02_aac', 5, 19], ['03_compose', 19, 33], ['04_settings', 33, 54],
@@ -72,37 +89,73 @@ function encoder(outFile, { fps, size, img, alpha, audio }) {
   return { write, end: async () => { ff.stdin.end(); await done; } };
 }
 
-async function renderPass(browser, { label, view, viewport, size, alpha = false, cast = 'auto', touch = true, outFile, audio, from = 0, to }) {
+async function renderPass(browser, { label, view, viewport, size, alpha = false, cast = 'auto', touch = true, layer, outFile, audio, from = 0, to }) {
   const dsf = size[0] / viewport[0];
   const ctx = await browser.newContext({ viewport: { width: viewport[0], height: viewport[1] }, deviceScaleFactor: dsf, colorScheme: 'light', reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.error(`  [${label}] page error:`, e.message));
-  const q = new URLSearchParams({ mode: 'render', view, cast, ...(touch ? {} : { touch: '0' }), ...(alpha ? { frame: '1', transparent: '1' } : {}) });
-  await page.goto(`${pathToFileURL(PAGE).href}?${q}`);
+  const params = { mode: 'render', view, cast, ...(touch ? {} : { touch: '0' }), ...(alpha ? { frame: '1', transparent: '1' } : {}), ...(layer ? { layer } : {}) };
+  await page.goto(`${pathToFileURL(PAGE).href}?${new URLSearchParams(params)}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 60000 });
   const dur = await page.evaluate('window.DUR');
   const end = Math.min(to ?? dur, dur);
-  const n = Math.round((end - from) * P.fps);
   // Raw CDP capture (optimizeForSpeed) is markedly faster than page.screenshot on 4K frames.
   const cdp = await ctx.newCDPSession(page);
   if (alpha) await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
   const fmt = alpha ? 'png' : P.img;
-  const enc = encoder(outFile, { fps: P.fps, size, img: alpha ? 'png' : P.img, alpha, audio });
-  const t0 = Date.now();
-  for (let i = 0; i < n; i++) {
-    const t = from + i / P.fps;
+  const ext = alpha ? 'mov' : 'mp4';
+  const passId = createHash('sha1').update(JSON.stringify({ P, size, viewport, params })).digest('hex').slice(0, 12);
+  const cacheDir = join(OUT, '.cache', `${relative(OUT, outFile).replace(/[\/]/g, '__').replace(/\.(mp4|mov)$/, '')}-${passId}`);
+  mkdirSync(cacheDir, { recursive: true });
+  const segs = SEGMENTS.map(([a, b]) => [Math.max(a, from), Math.min(b, end)]).filter(([a, b]) => b - a > 1e-6);
+  const shot = async (t, small) => {
     await page.evaluate((t) => window.render(t), t);
-    const { data } = await cdp.send('Page.captureScreenshot', { format: fmt, ...(fmt === 'jpeg' ? { quality: 94 } : {}), optimizeForSpeed: true, captureBeyondViewport: false, fromSurface: true });
-    const buf = Buffer.from(data, 'base64');
-    await enc.write(buf);
-    if (i % P.fps === 0 || i === n - 1) {
-      const el = (Date.now() - t0) / 1000, rate = (i + 1) / el, eta = (n - i - 1) / rate;
-      process.stdout.write(`\r  ${label.padEnd(18)} ${String(i + 1).padStart(5)}/${n}  ${rate.toFixed(1)} f/s  ETA ${Math.ceil(eta)}s   `);
+    const o = small ? { format: 'jpeg', quality: 70, clip: { x: 0, y: 0, width: viewport[0], height: viewport[1], scale: 0.125 / dsf } } : { format: fmt, ...(fmt === 'jpeg' ? { quality: 94 } : {}) };
+    const { data } = await cdp.send('Page.captureScreenshot', { ...o, optimizeForSpeed: true, captureBeyondViewport: false, fromSurface: true });
+    return Buffer.from(data, 'base64');
+  };
+  const files = [];
+  let rendered = 0, reused = 0;
+  const t0 = Date.now();
+  const fresh = async () => { // every segment starts from a freshly loaded page: no state crosses a segment boundary
+    await page.reload();
+    await page.waitForFunction('window.READY === true', null, { timeout: 60000 });
+    if (alpha) await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+  };
+  for (const [a, b] of segs) {
+    const f0 = Math.round(a * P.fps), f1 = Math.round(b * P.fps);
+    await fresh();
+    const segFile = join(cacheDir, `${String(f0).padStart(6, '0')}-${String(f1).padStart(6, '0')}.${ext}`);
+    // fingerprint: state probes every 0.2 s plus the first and last frame of the segment
+    const fp = createHash('sha1');
+    const probes = [f0, f1 - 1];
+    for (let x = f0; x < f1; x += Math.max(1, Math.round(P.fps * 0.2))) probes.push(x);
+    // DOM state of every visible element (deterministic; GPU raster of glass/3D can differ by a few bits)
+    for (const fr of [...new Set(probes)].sort((x, y) => x - y)) { await page.evaluate((t) => window.render(t), fr / P.fps); fp.update(await page.evaluate(() => window.frameState())); }
+    const sig = fp.digest('hex');
+    const sigFile = segFile + '.sig';
+    files.push(segFile);
+    if (!FORCE && existsSync(segFile) && existsSync(sigFile) && readFileSync(sigFile, 'utf8') === sig) { reused++; continue; }
+    rmSync(sigFile, { force: true });
+    await fresh();
+    const enc = encoder(segFile, { fps: P.fps, size, img: fmt, alpha });
+    for (let i = f0; i < f1; i++) {
+      await enc.write(await shot(i / P.fps, false));
+      if ((i - f0) % P.fps === 0 || i === f1 - 1) process.stdout.write(`\r  ${label.padEnd(18)} 片段 ${a.toFixed(1)}–${b.toFixed(1)}s  ${String(i - f0 + 1).padStart(5)}/${f1 - f0}   `);
     }
+    await enc.end();
+    writeFileSync(sigFile, sig);
+    rendered++;
   }
-  process.stdout.write('\n');
-  await enc.end();
+  process.stdout.write(`\r  ${label.padEnd(18)} 重算 ${rendered} 段、沿用 ${reused} 段（共 ${segs.length} 段）· ${Math.round((Date.now() - t0) / 1000)}s          \n`);
   await ctx.close();
+  // join losslessly, then add the audio once
+  const list = join(cacheDir, 'concat.txt');
+  writeFileSync(list, files.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n') + '\n');
+  const args = ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, ...(audio ? ['-i', audio] : []),
+    '-map', '0:v', ...(audio ? ['-map', '1:a', ...aac, '-shortest'] : []), '-c:v', 'copy', ...(ext === 'mp4' ? ['-movflags', '+faststart'] : []), outFile];
+  const r = spawnSync(FFMPEG, args, { stdio: 'inherit' });
+  if (r.status !== 0) throw new Error(`concat failed: ${outFile}`);
 }
 
 async function renderAudio(browser, file) {
@@ -138,7 +191,7 @@ function writeManifest() {
     const fps = v ? eval(v.r_frame_rate).toFixed(2).replace(/\.00$/, '') : '';
     const mb = (statSync(p).size / 1048576).toFixed(1);
     const rel = relative(OUT, p);
-    const who = rel.includes('with-figures') ? '有人物（小黑人/小白人指向）' : rel.startsWith('full-master') || rel.includes('full_complete') ? '交替（見下方段落表）' : '無人物 · 適合疊加實拍';
+    const who = rel.includes('figures_alpha') ? '人物指向層（透明）' : rel.includes('device3d') ? '3D 轉場層（透明）' : rel.includes('with-figures') ? '有人物（小黑人/小白人指向）' : rel.startsWith('full-master') || rel.includes('full_complete') ? '交替（見下方段落表）' : '無人物 · 適合疊加實拍';
     return `| \`${rel}\` | ${who} | ${v ? `${v.width}×${v.height}` : ''} | ${fps} | ${v ? `${v.codec_name} ${v.profile || ''} ${v.pix_fmt || ''} ${v.color_space || ''}`.trim() : ''} | ${a ? `${a.codec_name} ${a.sample_rate / 1000}kHz ${Math.round((a.bit_rate || 0) / 1000)}k` : '—'} | ${Number(j?.format?.duration || 0).toFixed(2)}s | ${mb} MB |`;
   });
   const md = `# competition-deliverables · 檔案規格清單
@@ -214,6 +267,11 @@ try {
     await renderPass(browser, { label: '16:9 無人物純介面', view: 'web', cast: 'off', viewport: [1280, 720], size: P.stage, outFile: full, audio, from, to });
     if (!partial) for (const [n, a, b] of CHAPTERS.slice(1, -1)) cut(full, join(d, `ui16_${n}.mp4`), a, b);
     if (ALPHA) await renderPass(browser, { label: '16:9 介面 ProRes 4444', view: 'web', cast: 'off', alpha: true, viewport: [1280, 720], size: P.stage, outFile: join(d, `ui16_full_alpha${suffix}.mov`), from, to });
+  }
+  if (ONLY.includes('layers') && ALPHA) {
+    const d = join(dirs.stage, 'layers'); mkdirSync(d, { recursive: true });
+    await renderPass(browser, { label: '人物指向層 4444', view: 'stage', layer: 'figures', alpha: true, viewport: [1920, 1080], size: P.stage, outFile: join(d, `figures_alpha${suffix}.mov`), from, to });
+    await renderPass(browser, { label: '3D 轉場層 4444', view: 'stage', layer: 'device', alpha: true, viewport: [1920, 1080], size: P.stage, outFile: join(d, `device3d_alpha${suffix}.mov`), from, to });
   }
   if (ONLY.includes('phone')) {
     const full = join(dirs.phone, `phone_rog5s_full${suffix}.mp4`);

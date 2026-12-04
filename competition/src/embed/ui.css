@@ -36,7 +36,7 @@
 .tiles.three { grid-template-columns: repeat(3, 1fr); }
 .tiles.two { grid-template-columns: repeat(2, 1fr); }
 .tile { position: relative; border-radius: 20px; padding: 6px; background: var(--solid); box-shadow: 0 0 0 1px var(--hair); display: flex; flex-direction: column; gap: 6px; }
-.tile.on { box-shadow: 0 0 0 calc(3px + max(var(--cb), var(--lv)) * 2px) var(--accent), 0 8px 24px color-mix(in oklab, var(--accent) 25%, transparent); }
+.tile.on { box-shadow: 0 0 0 calc(3px + min(1, max(var(--cb), var(--lv)) * 1.25) * 2px) var(--accent), 0 8px 24px color-mix(in oklab, var(--accent) 25%, transparent); }
 .tile-prev { position: relative; display: block; aspect-ratio: 1 / 0.72; border-radius: 15px; overflow: hidden; background: linear-gradient(135deg, oklch(0.84 0.1 165), oklch(0.9 0.1 80)); }
 .tile-prev i { position: absolute; left: 18%; top: 22%; width: 64%; height: 56%; border-radius: 12px; }
 .tile-prev b { position: absolute; left: 30%; top: 44%; width: 40%; height: 6px; border-radius: 3px; background: #1D1D1F; opacity: .7; }

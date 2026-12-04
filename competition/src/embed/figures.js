@@ -20,14 +20,14 @@ export class Figure {
       S('path', { d: `M${sx * 20 - 11} 214 Q${sx * 20 - 12} 234 ${sx * 20 + 2} 236 L${sx * 20 + sx * 24} 236 Q${sx * 20 + sx * 30} 228 ${sx * 20 + 10 * sx} 218 Z`, fill: 'currentColor' }));
     this.legs = S('g', {}, leg(-1), leg(1));
     this.torso = S('path', { d: 'M-27 8 L-40 -136 Q-44 -170 -16 -176 L16 -176 Q44 -170 40 -136 L27 8 Q0 18 -27 8 Z', fill: 'currentColor' });
-    this.head = S('g', {}, S('path', { d: 'M-8 -176 L-7 -198 L7 -198 L8 -176 Z', fill: 'currentColor' }), S('ellipse', { cx: 0, cy: -236, rx: 39, ry: 42, fill: 'currentColor' }));
-    const arm = () => {
-      const fore = S('g', {}, S('line', { ...limb, 'stroke-width': 19, x1: 0, y1: 0, x2: 0, y2: FORE }), S('ellipse', { cx: 0, cy: FORE + 6, rx: 11, ry: 14, fill: 'currentColor' }));
-      const upper = S('g', {}, S('line', { ...limb, 'stroke-width': 24, x1: 0, y1: 0, x2: 0, y2: UPPER }), fore);
+    this.head = S('g', {}, S('path', { d: 'M-8 -176 L-7 -198 L7 -198 L8 -176 Z', fill: 'currentColor' }), S('ellipse', { class: 'head', cx: 0, cy: -236, rx: 39, ry: 42, fill: 'currentColor' }));
+    const arm = (side) => {
+      const fore = S('g', {}, S('line', { ...limb, 'stroke-width': 19, x1: 0, y1: 0, x2: 0, y2: FORE }), S('ellipse', { class: `hand hand-${side}`, cx: 0, cy: FORE + 6, rx: 11, ry: 14, fill: 'currentColor' }));
+      const upper = S('g', { class: `arm arm-${side}` }, S('line', { class: 'shoulder', ...limb, 'stroke-width': 24, x1: 0, y1: 0, x2: 0, y2: UPPER }), fore);
       return { upper, fore };
     };
-    this.armF = arm(); // front arm (+x, toward the screen)
-    this.armB = arm(); // back arm
+    this.armF = arm('f'); // front arm (+x, toward the screen)
+    this.armB = arm('b'); // back arm
     this.upperBody = S('g', {}, this.armB.upper, this.torso, this.head, this.armF.upper);
     this.body = S('g', {}, this.legs, this.upperBody);
     this.el = S('svg', { class: 'fig', viewBox: '-170 -300 340 540', width: 340 * scale, height: 540 * scale }, this.body);

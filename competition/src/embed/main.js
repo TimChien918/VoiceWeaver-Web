@@ -5,7 +5,7 @@
 //   ?mode=tutorial   In-app tutorial: the scripted render(t) timeline plays live (auto-loop; tap for play/pause + scrubber).
 //                    Theme and glass come from VoiceWeaver's own Settings. Raster capped at 1080p / DPR 1.5.
 //   ?mode=render     Frame-by-frame renderer contract (motion-showreel): window.DUR / render(t) / READY / renderAudio().
-//                    &view=mix|stage|closeup|phone|web  &cast=auto|on|off  &frame=1 (transparent, for ProRes 4444)
+//                    &view=mix|stage|closeup|phone|web  &cast=auto|on|off  &frame=1 (transparent, for ProRes 4444)  &layer=figures|device (分層素材)
 import './styles.css';
 import './ui.css';
 import './web.css';
@@ -22,6 +22,7 @@ const q = new URLSearchParams(location.search);
 const MODE = q.get('render') === '1' ? 'render' : q.get('mode') || 'live';
 const framed = q.get('frame') === '1';
 if (q.get('transparent') === '1' || framed) document.body.classList.add('transparent');
+if (['figures', 'device'].includes(q.get('layer'))) document.body.classList.add(`layer-${q.get('layer')}`);
 document.body.dataset.mode = MODE;
 stageOpts.cast = ['on', 'off'].includes(q.get('cast')) ? q.get('cast') : 'auto';
 
@@ -67,8 +68,21 @@ if (MODE === 'render') {
   mount(name, { framed, touch: q.get('touch') !== '0' });
   if (name === 'web' && !framed) view.setHeight(720);
   window.DUR = DUR;
+  window.__view = view; // read-only handle for scripts/check-frames.mjs
   window.render = (t) => { t = ((t % DUR) + DUR) % DUR; const s = stateAt(t); applyRoot(s, 1); view.render(t, s); };
   window.renderAudio = () => renderWav(48000, DUR);
+  // Segment fingerprint for the renderer's cache: everything that can reach the pixels (visible elements'
+  // inline style, classes, text, image sources, plus the root's tokens). Deterministic, unlike GPU raster.
+  window.frameState = () => {
+    const out = [document.documentElement.getAttribute('style') || '', JSON.stringify(document.documentElement.dataset), document.body.className];
+    const walk = (el) => {
+      if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+      out.push(`${el.tagName}.${[...el.classList].sort().join('.')}[${el.getAttribute('style') || ''}]${el.getAttribute('src') || ''}${el.getAttribute('d') || ''}${el.childElementCount ? '' : el.textContent}`);
+      for (const c of el.children) walk(c);
+    };
+    walk(document.body);
+    return out.join('\n');
+  };
   window.READY = false;
   (async () => {
     window.render(Number(q.get('t')) || 0);

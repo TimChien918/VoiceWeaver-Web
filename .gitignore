@@ -19,3 +19,5 @@ tools/vw_admin.py
 competition-deliverables/**/*.mp4
 competition-deliverables/**/*.mov
 competition-deliverables/preview/
+competition-deliverables/.cache/
+competition-deliverables/checks/

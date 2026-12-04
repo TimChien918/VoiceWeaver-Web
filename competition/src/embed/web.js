@@ -12,7 +12,7 @@ const NAV = [
   { id: 'rehab', label: '復健', icon: 'mic' }, { id: 'report', label: '報表', icon: 'chart' }, { id: 'settings', label: '設定', icon: 'gear' },
 ];
 const TITLES = { home: '午安', compose: '重組', aac: '圖卡', rehab: '復健', report: '報表', settings: '設定' };
-const navY = (n) => 84 + n * 58 + 18 * clamp(n - 4, 0, 1);
+const navY = (n) => 82 + n * 58 + 18 * clamp(n - 4, 0, 1);
 const SET_ROWS = [
   { id: 'prefs', label: '偏好', icon: 'sliders', sub: '主題・玻璃效果・視覺輔助' }, { id: 'llm', label: '文字供應商', icon: 'chat' },
   { id: 'tts', label: '語音供應商', icon: 'speaker' }, { id: 'a11y', label: '無障礙操作', icon: 'hand' },
@@ -146,7 +146,7 @@ export class WebScene {
     [...this.amb.children].forEach((b, i) => css(b, 'transform', `translate(${f(Math.sin(t * 0.21 + i * 2) * 40, 1)}px, ${f(Math.cos(t * 0.17 + i) * 30, 1)}px)`));
 
     // Sidebar shared pill
-    css(this.navPill, 'transform', `translateY(${f(navY(s.webNav) - 84, 2)}px)`);
+    css(this.navPill, 'transform', `translateY(${f(navY(s.webNav) - 82, 2)}px)`);
     NAV.forEach((n, i) => { cls(k[`nav-${n.id}`], 'on', s.tab === n.id); fx(`nav-${n.id}`); });
     this.titles.forEach((el) => { const o = el.dataset.id === s.tab ? springStep(s.tabSince, { response: 0.7 }) : 0; css(el, 'opacity', String(f(o))); css(el, 'transform', `translateY(${f((1 - o) * 12, 2)}px)`); });
     fx('sos');

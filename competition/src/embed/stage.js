@@ -176,7 +176,8 @@ export class StageView {
     this.web = new WebScene();
     this.screen = h('div', { class: 'st-screen' }, this.web.el);
     this.pole = h('div', { class: 'st-chin' });
-    this.display = h('div', { class: 'st-display' }, this.screen, this.pole);
+    this.glare = h('div', { class: 'st-glare' });
+    this.display = h('div', { class: 'st-display' }, this.screen, this.glare, this.pole);
     this.brand = h('div', { class: 'st-brand', html: icon('logo', 34) + '<span>VoiceWeaver</span><em>語織者</em>' });
     this.chap = new Chapter('big');
     this.layout = castLayout({ l: DISPLAY.l, r: DISPLAY.l + DISPLAY.w, bottom: DISPLAY.t + DISPLAY.h });
@@ -197,7 +198,15 @@ export class StageView {
     const tx = lerp(0, -DISPLAY.l - DISPLAY.pad * k, u), ty = lerp(0, -DISPLAY.t - DISPLAY.pad * k, u);
     const ent = (1 - e) * (1 - u);
     css(this.display, 'opacity', String(f(Math.max(e, u))));
-    css(this.display, 'transform', `translate(${f(tx, 2)}px, ${f(ty + ent * 24, 2)}px) scale(${f(sc * (0.975 + 0.025 * Math.max(e, u)), 5)})`);
+    // 3D → 2D: while the screen travels between framed and full-bleed it swings in perspective, and it is
+    // perfectly flat (pure 2D, readable) at both ends. Direction follows the move (in = left swing, out = right).
+    const amt = Math.sin(Math.PI * clamp(u));
+    const dir = full >= (1 - castWeight(Math.max(0, t - 0.05), opts.cast)) ? 1 : -1;
+    const cx = DISPLAY.w / 2, cy = DISPLAY.h / 2;
+    const rot = amt > 0.0005 ? ` translate(${cx}px, ${cy}px) perspective(2600px) rotateY(${f(-16 * amt * dir, 3)}deg) rotateX(${f(5 * amt, 3)}deg) translate(${-cx}px, ${-cy}px)` : '';
+    css(this.display, 'transform', `translate(${f(tx, 2)}px, ${f(ty + ent * 24, 2)}px) scale(${f(sc * (0.975 + 0.025 * Math.max(e, u)), 5)})${rot}`);
+    css(this.glare, 'opacity', String(f(amt * 0.55, 4)));
+    css(this.glare, 'background-position', `${f(50 + 60 * (u - 0.5) * dir, 2)}% 0`);
     css(this.display, 'border-radius', `${f(22 * (1 - u), 2)}px`);
     css(this.screen, 'border-radius', `${f(13 * (1 - u), 2)}px`);
     css(this.pole, 'opacity', String(f(1 - u)));
@@ -320,10 +329,13 @@ export class MixView {
     if (w < 0.999) this.stage.render(t, s, 1 - cw);
     css(this.stage.el, 'visibility', w >= 0.999 ? 'hidden' : 'inherit');
     css(this.cu.el, 'visibility', w <= 0.001 ? 'hidden' : 'inherit');
+    // Camera push-in as a 3D move: the wide shot tilts away while the phone swings in and lands flat (2D).
+    const ew = easeInOut(w);
+    css(this.stage.el, 'transform', w > 0.001 && w < 0.999 ? `perspective(3000px) rotateY(${f(14 * ew, 3)}deg) scale(${f(1 + 0.12 * ew, 4)})` : 'none');
     if (w > 0.001) {
       this.cu.render(t, s);
-      css(this.cu.el, 'opacity', String(f(w, 4)));
-      css(this.cu.el, 'transform', `scale(${f(1.035 - 0.035 * w, 4)})`);
+      css(this.cu.el, 'opacity', String(f(clamp(w * 1.6), 4)));
+      css(this.cu.el, 'transform', w < 0.999 ? `perspective(2600px) rotateY(${f(-24 * (1 - ew), 3)}deg) scale(${f(0.9 + 0.1 * ew, 4)})` : 'none');
     }
     const target = (key) => (w < 0.5 ? this.stage.target(key) : null);
     // people leave the frame while the camera is pushed in on the phone, and return with the wide shot
