@@ -47,6 +47,7 @@ export class Seg {
     this.opts = opts.map((o, i) => (k[keyOf(i)] = btn('opt', icon(o.icon, 22) + `<span>${o.label}</span>`)));
     this.el = h('div', { class: `seg ${cl}` }, this.pill, ...this.opts);
     this.n = opts.length;
+    css(this.el, '--n', String(this.n));
     this.keyOf = keyOf;
   }
   update(pos, on, taps, t) {

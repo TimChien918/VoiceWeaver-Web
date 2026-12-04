@@ -58,11 +58,10 @@ export const TAPS = [
   { t: 29.8, web: 'confirm-yes', app: 'confirm-yes', who: 1, sfx: 'speak' },
   { t: 33.6, web: 'nav-settings', app: 'tab-settings', who: 2 },
   { t: 35.0, web: 'set-prefs', app: 'set-prefs', who: 2, sfx: 'swoosh' },
-  { t: 36.8, web: 'mode-1', app: 'mode-1', who: 2, sfx: 'tick' },
-  { t: 38.0, web: 'mode-2', app: 'mode-2', who: 2, sfx: 'tick' },
-  { t: 39.2, web: 'mode-0', app: 'mode-0', who: 2, sfx: 'tick' },
-  { t: 43.8, web: 'theme-2', app: 'theme-2', who: 3, sfx: 'tick' },
-  { t: 46.0, web: 'theme-1', app: 'theme-1', who: 3, sfx: 'tick' },
+  { t: 36.8, web: 'mode-1', app: 'mode-1', who: 2, sfx: 'tick' },   // 不用毛玻璃 (sliders fold away)
+  { t: 38.6, web: 'mode-0', app: 'mode-0', who: 2, sfx: 'tick' },   // 毛玻璃 (sliders return)
+  { t: 43.8, web: 'theme-1', app: 'theme-1', who: 3, sfx: 'tick' }, // 深色
+  { t: 46.0, web: 'theme-0', app: 'theme-0', who: 3, sfx: 'tick' }, // 淺色
   { t: 47.6, web: 'nav-rehab', app: 'tab-rehab', who: 2 },
   { t: 49.0, web: 'rehab-0', app: 'rehab-0', who: 2, sfx: 'tick' },
   { t: 50.4, web: 'rehab-mic', app: 'rehab-mic', who: 2, sfx: 'step' },
@@ -80,12 +79,13 @@ export const DRAGS = [
 ];
 
 // Material presets (Settings → 偏好 → 材質). transparency 0..1, blur 0..1
+// VoiceWeaver Settings › 偏好 (contract from the app): 介面主題 淺色 / 深色 · 玻璃效果 毛玻璃 / 不用毛玻璃.
+// The 透明度 / 模糊度 sliders exist only for 毛玻璃.
 export const MODES = [
-  { id: 'liquid', label: '液態玻璃', a: 0.45, b: 0.6 },
-  { id: 'frost', label: '霧面玻璃', a: 0.18, b: 0.8 },
-  { id: 'flat', label: '純色', a: 0, b: 0 },
+  { id: 'liquid', label: '毛玻璃', a: 0.45, b: 0.6 },
+  { id: 'flat', label: '不用毛玻璃', a: 0, b: 0 },
 ];
-export const THEMES = [{ id: 'auto', label: '跟隨系統', icon: 'auto' }, { id: 'light', label: '淺色', icon: 'sun' }, { id: 'dark', label: '深色', icon: 'moon' }];
+export const THEMES = [{ id: 'light', label: '淺色', icon: 'sun' }, { id: 'dark', label: '深色', icon: 'moon' }];
 
 // ───────── Base = the viewer's own Settings (live) or the default look (renders) ─────────
 let BASE = { dark: false, mode: 0, transp: 0.45, blur: 0.6 };
@@ -97,7 +97,7 @@ export function configure(base = {}) {
 function build() {
   const b = BASE;
   const RESET = 70.2;
-  const modeKeys = [[0, b.mode], [36.85, 1], [38.05, 2], [39.25, 0], [RESET, b.mode]];
+  const modeKeys = [[0, b.mode], [36.85, 1], [38.65, 0], [RESET, b.mode]];
   T.modeOf = step(modeKeys);
   T.modePill = track(modeKeys, MID);
   const slider = (key, baseVal) => {
@@ -124,7 +124,7 @@ function build() {
   // Theme: tap 深色 then 淺色 (or the reverse when the viewer already uses dark) — always ends on the viewer's own.
   const d0 = b.dark ? 1 : 0;
   T.darkness = track([[0, d0], [43.85, 1 - d0], [46.05, d0]], { response: 1.1, damping: 1 });
-  const tk = [[0, d0 ? 2 : 1], [43.85, d0 ? 1 : 2], [46.05, d0 ? 2 : 1]];
+  const tk = [[0, d0], [43.85, 1 - d0], [46.05, d0]];
   T.themePick = step(tk);
   T.themePos = track(tk, MID);
 }

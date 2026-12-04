@@ -12,7 +12,7 @@
 | `?mode=tutorial` | App／網頁內的教學動畫 | `render(t)` 即時演算的自動循環播放。點一下會叫出播放／暫停、進度條和小人開關。解析度上限 1080p、DPR ≤ 1.5 |
 | `?mode=render` | 給算圖腳本用 | 逐幀算圖的 motion-showreel 介面：`window.DUR`、`render(t)`、`READY` |
 
-深淺色、材質（液態／霧面／純色）、透明度和模糊度**直接讀寫 VoiceWeaver 設定 › 偏好的同一組設定**，對應欄位是 `material`、`glassTransp`、`glassBlur`、`theme`。實拍時在演示的設定頁拖滑桿，App 本體會跟著變；反過來也一樣。網站部署在同一個網域時，兩邊靠 BroadcastChannel 和 localStorage 同步；放在 App 的 iframe 或 WebView 裡時，改用 postMessage 的 `vw:appearance`。
+深淺色、玻璃效果（毛玻璃／不用毛玻璃）、透明度和模糊度**直接讀寫 VoiceWeaver 設定 › 偏好的同一組設定**，對應欄位是 `theme`（light／dark）、`material`（liquid 毛玻璃／flat 不用毛玻璃）、`glassTransp`、`glassBlur`。實拍時在演示的設定頁拖滑桿，App 本體會跟著變；反過來也一樣。網站部署在同一個網域時，兩邊靠 BroadcastChannel 和 localStorage 同步；放在 App 的 iframe 或 WebView 裡時，改用 postMessage 的 `vw:appearance`。
 
 設定頁也可以從 VoiceWeaver 本體開啟：設定 › 🎬 功能介紹與螢幕錄影 › 「比賽演示（iPad 實拍）」或「教學動畫」。
 
@@ -73,7 +73,7 @@ ProRes 4444 的 `.mov` 有透明通道，可以直接疊在 iPad 實拍畫面旁
 | 0–5 | 開場 | 有（揮手） |
 | 5–19 | 圖卡：我／想要／喝水 → 朗讀 | 有 |
 | 19–33 | 重組：碎詞 → 三個候選句 → 確認朗讀 | 無（滿版） |
-| 33–47 | 設定 › 偏好：材質、透明度／模糊滑桿、深色 ↔ 淺色（小人反轉成白色） | 有 |
+| 33–47 | 設定 › 偏好：玻璃效果（毛玻璃 ↔ 不用毛玻璃，滑桿收合）、透明度／模糊度滑桿、深色 ↔ 淺色（小人反轉成白色） | 有 |
 | 47–57 | 復健：錄音光圈、92 分 | 無（滿版） |
 | 57–66 | 報表：週趨勢、右側抽屜 | 有 |
 | 66–72 | 收尾 | 有 |

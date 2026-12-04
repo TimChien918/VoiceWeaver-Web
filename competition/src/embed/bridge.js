@@ -6,7 +6,7 @@
 import { MODES } from './timeline.js';
 
 const LS = 'sml_web';                      // VoiceWeaver-Web store key (same origin when hosted in the repo)
-const MATS = ['liquid', 'frost', 'flat'];
+const MATS = ['liquid', 'flat'];            // 毛玻璃 / 不用毛玻璃 (old 'frost' reads as liquid)
 const DEF = { theme: 'auto', material: 'liquid', glassTransp: 45, glassBlur: 60 };
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('vw-appearance') : null;
 
@@ -21,7 +21,8 @@ let cur = { ...DEF, ...pick(selfApi()?.get?.() || fromStore()) };
 function pick(o = {}) {
   const r = {};
   if (['auto', 'light', 'dark'].includes(o.theme)) r.theme = o.theme;
-  if (MATS.includes(o.material)) r.material = o.material;
+  if (o.material === 'frost') r.material = 'liquid';
+  else if (MATS.includes(o.material)) r.material = o.material;
   if (o.glassTransp != null) r.glassTransp = Math.max(0, Math.min(100, +o.glassTransp));
   if (o.glassBlur != null) r.glassBlur = Math.max(0, Math.min(100, +o.glassBlur));
   return r;
@@ -31,8 +32,9 @@ function pick(o = {}) {
 export function current() {
   const dark = cur.theme === 'dark' || (cur.theme === 'auto' && sysDark());
   const mode = MATS.indexOf(cur.material);
-  const flat = mode === 2;
-  return { theme: cur.theme, themeIndex: ['auto', 'light', 'dark'].indexOf(cur.theme), dark, mode, transp: flat ? 0 : cur.glassTransp / 100, blur: flat ? 0 : cur.glassBlur / 100 };
+  const flat = mode === 1;
+  // 'auto' only means "not picked yet": the UI shows the resolved theme
+  return { theme: cur.theme, themeIndex: dark ? 1 : 0, dark, mode, transp: flat ? 0 : cur.glassTransp / 100, blur: flat ? 0 : cur.glassBlur / 100 };
 }
 
 const subs = new Set();
@@ -54,7 +56,7 @@ if (window.parent !== window) { try { window.parent.postMessage({ type: 'vw:appe
 let saveT = 0;
 export function write(patch) {
   const p = pick(patch);
-  if (p.material && !('glassTransp' in p)) { const m = MODES[MATS.indexOf(p.material)]; p.glassTransp = Math.round(m.a * 100); p.glassBlur = Math.round(m.b * 100); }
+  // 不用毛玻璃 keeps the user's slider values (they're just hidden), like the app does
   cur = { ...cur, ...p };
   const api = selfApi();
   if (api?.set) { try { api.set(p); } catch {} }

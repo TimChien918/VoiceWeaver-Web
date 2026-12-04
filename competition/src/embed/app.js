@@ -13,7 +13,7 @@ const TABS = [
 ];
 const TITLES = { home: '午安', compose: '重組', aac: '圖卡', rehab: '復健', report: '報表', settings: '設定' };
 const SET_ROWS = [
-  { id: 'prefs', label: '偏好', icon: 'sliders', sub: '主題・材質・透明度' }, { id: 'llm', label: '文字供應商', icon: 'chat' },
+  { id: 'prefs', label: '偏好', icon: 'sliders', sub: '主題・玻璃效果' }, { id: 'llm', label: '文字供應商', icon: 'chat' },
   { id: 'tts', label: '語音供應商', icon: 'speaker' }, { id: 'a11y', label: '無障礙操作', icon: 'hand' },
   { id: 'care', label: '使用模式', icon: 'person' }, { id: 'sos', label: '緊急通報', icon: 'shield' },
 ];
@@ -69,13 +69,16 @@ export class AppScene {
     k['set-back'] = btn('set-back', icon('back', 22) + '<span>設定</span>');
     this.themeSeg = new Seg(THEMES, (i) => `theme-${i}`, k, 'theme-seg');
     this.modeTiles = MODES.map((m, i) => materialTile(m, i, k));
-    this.sa = new Slider('slider-a', 'drop', '玻璃透明度', k);
-    this.sb = new Slider('slider-b', 'blur', '玻璃模糊', k);
+    this.sa = new Slider('slider-a', 'drop', '透明度', k);
+    this.sb = new Slider('slider-b', 'blur', '模糊度', k);
+    // 透明度 / 模糊度 only exist for 毛玻璃: they fold away when 不用毛玻璃 is picked (as in the app)
+    this.slInner = h('div', { class: 'sl-inner' }, this.sa.el, this.sb.el);
+    this.slGroup = h('div', { class: 'sl-group' }, this.slInner);
     k['set-mute'] = btn('mute-row', icon('speaker', 22) + '<span>操作音效</span><i class="sw"><b></b></i>');
     this.setSub = h('div', { class: 'a-set-sub' }, k['set-back'], h('h2', { text: '偏好' }),
       h('div', { class: 'grp' }, h('label', { text: '介面主題' }), this.themeSeg.el),
-      h('div', { class: 'grp' }, h('label', { text: '材質' }), h('div', { class: 'tiles three' }, ...this.modeTiles)),
-      h('div', { class: 'a-sliders glass' }, this.sa.el, this.sb.el, k['set-mute']));
+      h('div', { class: 'grp' }, h('label', { text: '玻璃效果' }), h('div', { class: 'tiles two' }, ...this.modeTiles)),
+      h('div', { class: 'a-sliders glass' }, this.slGroup, k['set-mute']));
     this.pSettings = h('section', { class: 'a-page clip' }, this.setIndex, this.setSub);
 
     // 復健
@@ -172,8 +175,12 @@ export class AppScene {
       SET_ROWS.forEach((r) => fx(`set-${r.id}`)); fx('set-back'); fx('set-mute');
       this.themeSeg.update(s.themePos, s.themePick, T, t);
       this.modeTiles.forEach((el, i) => { cls(el, 'on', s.mode === i); fx(`mode-${i}`); });
-      const flat = s.mode === 2 && s.transp < 0.01;
-      this.sa.update(s.transp, flat); this.sb.update(s.blur, flat);
+      this.sa.update(s.transp, false); this.sb.update(s.blur, false);
+      const fold = Math.min(1, Math.max(0, s.modePill));
+      if (!this.slH && this.slInner.offsetHeight) this.slH = this.slInner.offsetHeight;
+      if (this.slH) css(this.slGroup, 'height', `${f(this.slH * (1 - fold), 2)}px`);
+      css(this.slGroup, 'opacity', String(f(1 - fold)));
+      css(this.slGroup, 'visibility', fold > 0.995 ? 'hidden' : 'inherit');
       cls(k['set-mute'], 'on', !s.muted);
     }
 

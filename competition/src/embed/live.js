@@ -12,7 +12,7 @@ class Spr {
   set(to, t, o) { if (to === this.to && !o) return; this.from = this.v(t); this.to = to; this.at = t; if (o) this.o = o; }
   jump(v) { this.from = this.to = v; this.at = -1e9; }
 }
-const THEME_IDS = ['auto', 'light', 'dark'];
+const THEME_IDS = ['light', 'dark'];
 const TYPE_DT = 0.3, LOAD = 1.25, SPEAK = 2.8, REC = 2.6;
 
 export class LiveController {
@@ -78,7 +78,8 @@ export class LiveController {
     else if ((m = key.match(/^theme-(\d)$/))) { const i = +m[1]; this.themePick = i; this.themePos.set(i, t); bridge.write({ theme: THEME_IDS[i] }); say('tick'); }
     else if ((m = key.match(/^mode-(\d)$/))) {
       const i = +m[1]; this.mode = i; this.modePill.set(i, t);
-      this.transp.set(MODES[i].a, t); this.blur.set(MODES[i].b, t);
+      if (i === 1) { this.keepA = this.transp.to; this.keepB = this.blur.to; this.transp.set(0, t); this.blur.set(0, t); }
+      else { this.transp.set(this.keepA ?? MODES[0].a, t); this.blur.set(this.keepB ?? MODES[0].b, t); }
       bridge.write({ material: MODES[i].id }); say('tick');
     } else if (key === 'set-mute') { this.muted = !this.muted; bridge.muted.set(this.muted); if (!this.muted) this.sfx('tick'); }
     else if ((m = key.match(/^rehab-(\d)$/))) { this.rehabPick = +m[1]; this.rehabAt = t; this.recAt = -1; say('tick'); }
@@ -93,7 +94,7 @@ export class LiveController {
   drag(key, v, t, phase) {
     v = clamp(v);
     this.dragging = phase !== 'end';
-    if (this.mode === 2) { this.mode = 1; this.modePill.set(1, t); }
+    if (this.mode === 1) return; // sliders are folded away in 不用毛玻璃
     const spr = key === 'slider-a' ? this.transp : this.blur;
     spr.jump(v);
     if (!this.muted && Math.abs(v - (this._lastDetent ?? -1)) > 0.05) { this._lastDetent = v; this.sfx('detent'); }
