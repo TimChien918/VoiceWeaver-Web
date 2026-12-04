@@ -17,6 +17,9 @@ export const opts = { cast: 'auto' };
 export function applyRoot(s, glassMul = 1) {
   const r = document.documentElement;
   css(r, '--dk', String(f(s.dk, 4)));
+  css(r, '--cb', String(f(s.cb || 0, 4)));
+  css(r, '--lv', String(f(s.lv || 0, 4)));
+  r.dataset.vision = ['standard', 'colorblind', 'lowvision'][s.vision || 0];
   css(r, '--transp', String(f(clamp(s.transp * glassMul), 4)));
   css(r, '--blur', String(f(clamp(s.blur * Math.min(1, glassMul * 1.2)), 4)));
 }
@@ -32,7 +35,7 @@ function relRect(el, root) {
 const center = (r) => (r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : null);
 
 // Intro / outro envelope so the loop seams cleanly (t = 72 ≡ t = 0).
-const envelope = (t) => springStep(t - 0.1, { response: 1.1 }) * (1 - smooth((t - 70.9) / 1.0));
+const envelope = (t) => springStep(t - 0.1, { response: 1.1 }) * (1 - smooth((t - 77.9) / 1.0));
 
 // ───────── Touch guidance: dot, double ripple, bobbing arrow ─────────
 class Touch {
@@ -112,7 +115,7 @@ class Chapter {
     });
     CHAPTERS.slice(1, -1).forEach((c, i) => {
       const o = win(t, c.t0, c.t1, { response: 0.7 });
-      const done = smooth((t - c.t1) / 0.6) * (t < 66 ? 1 : 1 - smooth((t - 70.6) / 0.8));
+      const done = smooth((t - c.t1) / 0.6) * (t < 73 ? 1 : 1 - smooth((t - 77.6) / 0.8));
       css(this.dots[i], 'width', `${f(14 + 30 * o, 2)}px`);
       css(this.dots[i].firstChild, 'opacity', String(f(Math.max(o, done * 0.45))));
     });
@@ -156,7 +159,7 @@ class Cast {
       const sh = { x: hip.x + so.x, y: hip.y + so.y };
       const mine = (key) => { const p = target(key); return p && (p.x < mid) === (i === 0) ? p : null; };
       x.fig.pose(solvePose(t, i, x.acts, () => sh, mine, sl.mirror, layout.edges ? { s, edgeX: layout.edges[i] } : null));
-      const e = cw * cw * springStep(t - 0.15 - i * 0.14, { response: 1.0 }) * (1 - smooth((t - 70.7 - i * 0.05) / 0.9));
+      const e = cw * cw * springStep(t - 0.15 - i * 0.14, { response: 1.0 }) * (1 - smooth((t - 77.7 - i * 0.05) / 0.9));
       css(x.fig.el, 'opacity', String(f(e)));
       css(x.fig.el, 'transform', `translate(${f(sl.x - 170 * s, 2)}px, ${f(floor - 532 * s + (1 - e) * 40, 2)}px) scale(${f(s, 4)})`);
     });

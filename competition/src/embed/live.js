@@ -28,6 +28,8 @@ export class LiveController {
     this.themePick = a.themeIndex; this.themePos = new Spr(a.themeIndex);
     this.dk = new Spr(a.dark ? 1 : 0, { response: 1.1, damping: 1 });  // soft — no camera exposure jump
     this.mode = a.mode; this.modePill = new Spr(a.mode);
+    this.vis = a.vision; this.visPos = new Spr(a.vision);
+    this.cb = new Spr(a.vision === 1 ? 1 : 0, { response: 0.9, damping: 1 }); this.lv = new Spr(a.vision === 2 ? 1 : 0, { response: 0.9, damping: 1 });
     this.transp = new Spr(a.transp, { response: 0.9 }); this.blur = new Spr(a.blur, { response: 0.9 });
     this.rehabPick = -1; this.rehabAt = -1; this.recAt = -1;
     this.sheet = new Spr(0, { response: 0.7, damping: 0.9 }); this.sheetRow = 0; this.sheetOpen = false;
@@ -39,7 +41,12 @@ export class LiveController {
     this.dk.set(c.dark ? 1 : 0, t);
     if (c.themeIndex !== this.themePick) { this.themePick = c.themeIndex; this.themePos.set(c.themeIndex, t); }
     if (c.mode !== this.mode) { this.mode = c.mode; this.modePill.set(c.mode, t); }
+    this.setVision(c.vision, t);
     if (!this.dragging) { this.transp.set(c.transp, t); this.blur.set(c.blur, t); }
+  }
+  setVision(i, t) {
+    if (i === this.vis) return;
+    this.vis = i; this.visPos.set(i, t); this.cb.set(i === 1 ? 1 : 0, t); this.lv.set(i === 2 ? 1 : 0, t);
   }
   go(tab, t) {
     if (tab === this.tab) return;
@@ -76,7 +83,9 @@ export class LiveController {
     else if (key === 'set-prefs') { this.sub.set(1, t); say('swoosh'); }
     else if (key === 'set-back') { this.sub.set(0, t); say('swoosh'); }
     else if ((m = key.match(/^theme-(\d)$/))) { const i = +m[1]; this.themePick = i; this.themePos.set(i, t); bridge.write({ theme: THEME_IDS[i] }); say('tick'); }
+    else if ((m = key.match(/^vision-(\d)$/))) { const i = +m[1]; this.setVision(i, t); bridge.write({ vision: bridge.VIS[i] }); say('tick'); }
     else if ((m = key.match(/^mode-(\d)$/))) {
+      if (this.vis === 2) return; // 低視力 keeps 不用毛玻璃
       const i = +m[1]; this.mode = i; this.modePill.set(i, t);
       if (i === 1) { this.keepA = this.transp.to; this.keepB = this.blur.to; this.transp.set(0, t); this.blur.set(0, t); }
       else { this.transp.set(this.keepA ?? MODES[0].a, t); this.blur.set(this.keepB ?? MODES[0].b, t); }
@@ -112,8 +121,9 @@ export class LiveController {
     const scoreAt = this.recAt >= 0 ? recEnd + 0.2 : -1;
     return {
       t, live: true,
-      dk: this.dk.v(t), transp: clamp(this.transp.v(t)), blur: clamp(this.blur.v(t)),
-      mode: this.mode, modePill: this.modePill.v(t), themePick: this.themePick, themePos: this.themePos.v(t),
+      dk: this.dk.v(t), transp: clamp(this.transp.v(t)) * (1 - clamp(this.lv.v(t))), blur: clamp(this.blur.v(t)) * (1 - clamp(this.lv.v(t))),
+      mode: this.vis === 2 ? 1 : this.mode, modePill: Math.max(this.modePill.v(t), clamp(this.lv.v(t))),
+      vision: this.vis, visPick: this.vis, visPos: this.visPos.v(t), cb: clamp(this.cb.v(t)), lv: clamp(this.lv.v(t)), themePick: this.themePick, themePos: this.themePos.v(t),
       tab: this.tab, tabSince: t - this.tabAt,
       webNav: this.webNav.v(t), appNav: this.appNav.v(t), appPillOn: this.appPillOn.v(t),
       aacChips: this.chips.map((c) => ({ i: c.i, since: t - c.at })),

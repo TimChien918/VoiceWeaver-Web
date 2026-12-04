@@ -1,5 +1,5 @@
-// Bridge to VoiceWeaver's own Settings (設定 › 偏好): theme, material, glass transparency / blur.
-// Contract (VoiceWeaver-Web js/appearance.js): state.settings.{theme, material, glassTransp, glassBlur},
+// Bridge to VoiceWeaver's own Settings (設定 › 偏好): theme, material, glass transparency / blur, vision.
+// Contract (VoiceWeaver-Web js/appearance.js): state.settings.{theme, material, glassTransp, glassBlur, vision},
 // window.VoiceWeaverAppearance.{get,set,subscribe}, window event / postMessage "vw:appearance",
 // BroadcastChannel "vw-appearance", and an iframe may ask its parent with {type:"vw:appearance?"}.
 // The demo never keeps a second copy of these settings: it reads them, and in live mode writes them back.
@@ -7,7 +7,8 @@ import { MODES } from './timeline.js';
 
 const LS = 'sml_web';                      // VoiceWeaver-Web store key (same origin when hosted in the repo)
 const MATS = ['liquid', 'flat'];            // 毛玻璃 / 不用毛玻璃 (old 'frost' reads as liquid)
-const DEF = { theme: 'auto', material: 'liquid', glassTransp: 45, glassBlur: 60 };
+const DEF = { theme: 'auto', material: 'liquid', glassTransp: 45, glassBlur: 60, vision: 'standard' };
+export const VIS = ['standard', 'colorblind', 'lowvision']; // 視覺輔助 (低視力 forces flat in the app)
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('vw-appearance') : null;
 
 const sysDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
@@ -23,6 +24,7 @@ function pick(o = {}) {
   if (['auto', 'light', 'dark'].includes(o.theme)) r.theme = o.theme;
   if (o.material === 'frost') r.material = 'liquid';
   else if (MATS.includes(o.material)) r.material = o.material;
+  if (VIS.includes(o.vision)) r.vision = o.vision;
   if (o.glassTransp != null) r.glassTransp = Math.max(0, Math.min(100, +o.glassTransp));
   if (o.glassBlur != null) r.glassBlur = Math.max(0, Math.min(100, +o.glassBlur));
   return r;
@@ -31,10 +33,11 @@ function pick(o = {}) {
 // → demo units
 export function current() {
   const dark = cur.theme === 'dark' || (cur.theme === 'auto' && sysDark());
-  const mode = MATS.indexOf(cur.material);
+  const vision = Math.max(0, VIS.indexOf(cur.vision));
+  const mode = vision === 2 ? 1 : MATS.indexOf(cur.material);
   const flat = mode === 1;
   // 'auto' only means "not picked yet": the UI shows the resolved theme
-  return { theme: cur.theme, themeIndex: dark ? 1 : 0, dark, mode, transp: flat ? 0 : cur.glassTransp / 100, blur: flat ? 0 : cur.glassBlur / 100 };
+  return { theme: cur.theme, themeIndex: dark ? 1 : 0, dark, mode, vision, transp: flat ? 0 : cur.glassTransp / 100, blur: flat ? 0 : cur.glassBlur / 100 };
 }
 
 const subs = new Set();

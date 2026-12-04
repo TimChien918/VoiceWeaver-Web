@@ -81,7 +81,7 @@ if (MODE === 'render') {
 
 // ───────── tutorial (in-app, auto-loop) ─────────
 else if (MODE === 'tutorial') {
-  const sync = () => { const c = bridge.current(); configure({ dark: c.dark, mode: c.mode, transp: c.transp, blur: c.blur }); };
+  const sync = () => { const c = bridge.current(); configure({ dark: c.dark, mode: c.mode, transp: c.transp, blur: c.blur, vision: c.vision }); };
   sync(); bridge.subscribe(sync);
   const pick = () => q.get('view') || (portrait() ? 'phone' : 'mix');
   const layout = () => { if (view.setHeight && view.W === 412) fluid(); fitBox(true); };

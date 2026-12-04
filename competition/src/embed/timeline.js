@@ -3,7 +3,7 @@
 // Theme and glass start from the viewer's own Settings (configure(base)) and always return to them.
 import { track, step, clamp, easeInOut, springStep } from './spring.js';
 
-export const DUR = 72;
+export const DUR = 79;
 
 // Gentle pacing for older viewers: slower springs, no bounce on anything that isn't a press.
 const SLOW = { response: 0.9, damping: 1 };
@@ -13,24 +13,24 @@ export const CHAPTERS = [
   { id: 'intro', t0: 0, t1: 5, icon: 'appicon', label: 'VoiceWeaver' },
   { id: 'aac', t0: 5, t1: 19, icon: 'grid', label: '圖卡' },
   { id: 'compose', t0: 19, t1: 33, icon: 'chat', label: '重組' },
-  { id: 'settings', t0: 33, t1: 47, icon: 'sliders', label: '設定' },
-  { id: 'rehab', t0: 47, t1: 57, icon: 'mic', label: '復健' },
-  { id: 'report', t0: 57, t1: 66, icon: 'chart', label: '報表' },
-  { id: 'outro', t0: 66, t1: 72, icon: 'appicon', label: 'VoiceWeaver' },
+  { id: 'settings', t0: 33, t1: 54, icon: 'sliders', label: '設定' },
+  { id: 'rehab', t0: 54, t1: 64, icon: 'mic', label: '復健' },
+  { id: 'report', t0: 64, t1: 73, icon: 'chart', label: '報表' },
+  { id: 'outro', t0: 73, t1: 79, icon: 'appicon', label: 'VoiceWeaver' },
 ];
 export const chapterAt = (t) => CHAPTERS.findIndex((c) => t >= c.t0 && t < c.t1);
 
 // Phone close-ups cut into the 16:9 master: AAC speak button, Settings (glass sliders + dark), report row expand.
 // Phone close-ups are insert shots (camera pushed in on the device) — the people are out of frame there.
-export const CLOSEUPS = [[11.0, 15.8], [40.0, 43.4], [60.2, 65.0]];
+export const CLOSEUPS = [[11.0, 15.8], [40.0, 43.4], [67.2, 72.0]];
 
 // 有人介紹段落 / 無人純畫面段落 — silhouettes only in these ranges (others stay clean for live-action mixing).
 export const CAST_SEGMENTS = [
   { t0: 0, t1: 19.2, cast: true },     // intro + 圖卡: guided
   { t0: 19.2, t1: 33, cast: false },   // 重組: pure picture
-  { t0: 33, t1: 47.2, cast: true },    // 設定: guided
-  { t0: 47.2, t1: 57, cast: false },   // 復健: pure picture
-  { t0: 57, t1: 72, cast: true },      // 報表 + outro: guided
+  { t0: 33, t1: 54.2, cast: true },    // 設定: guided
+  { t0: 54.2, t1: 64, cast: false },   // 復健: pure picture
+  { t0: 64, t1: 79, cast: true },      // 報表 + outro: guided
 ];
 export function castWeight(t, mode = 'auto') {
   if (mode === 'on') return 1;
@@ -63,13 +63,16 @@ export const TAPS = [
   { t: 38.6, web: 'mode-0', app: 'mode-0', who: 2, sfx: 'tick' },   // 毛玻璃 (sliders return)
   { t: 43.8, web: 'theme-1', app: 'theme-1', who: 3, sfx: 'tick' }, // 深色
   { t: 46.0, web: 'theme-0', app: 'theme-0', who: 3, sfx: 'tick' }, // 淺色
-  { t: 47.6, web: 'nav-rehab', app: 'tab-rehab', who: 2 },
-  { t: 49.0, web: 'rehab-0', app: 'rehab-0', who: 2, sfx: 'tick' },
-  { t: 50.4, web: 'rehab-mic', app: 'rehab-mic', who: 2, sfx: 'step' },
-  { t: 57.6, web: 'nav-report', app: 'tab-report', who: 3 },
-  { t: 60.8, web: 'row-0', app: 'row-0', who: 3, sfx: 'swoosh' },
-  { t: 64.4, web: 'sheet-close', app: 'sheet-close', who: 3, sfx: 'swoosh' },
-  { t: 66.6, web: 'nav-home', app: 'tab-home', who: 0 },
+  { t: 47.4, web: 'vision-1', app: 'vision-1', who: 3, sfx: 'tick' }, // 視覺輔助 › 色盲友善
+  { t: 49.6, web: 'vision-2', app: 'vision-2', who: 3, sfx: 'tick' }, // 低視力 (black, yellow, thick borders, no glass)
+  { t: 52.0, web: 'vision-0', app: 'vision-0', who: 3, sfx: 'tick' }, // 標準
+  { t: 54.6, web: 'nav-rehab', app: 'tab-rehab', who: 2 },
+  { t: 56.0, web: 'rehab-0', app: 'rehab-0', who: 2, sfx: 'tick' },
+  { t: 57.4, web: 'rehab-mic', app: 'rehab-mic', who: 2, sfx: 'step' },
+  { t: 64.6, web: 'nav-report', app: 'tab-report', who: 3 },
+  { t: 67.8, web: 'row-0', app: 'row-0', who: 3, sfx: 'swoosh' },
+  { t: 71.4, web: 'sheet-close', app: 'sheet-close', who: 3, sfx: 'swoosh' },
+  { t: 73.6, web: 'nav-home', app: 'tab-home', who: 0 },
 ];
 
 // Drags on the Settings glass sliders (透明度 = slider-a, 模糊 = slider-b). Values are relative to the base.
@@ -87,9 +90,12 @@ export const MODES = [
   { id: 'flat', label: '不用毛玻璃', a: 0, b: 0 },
 ];
 export const THEMES = [{ id: 'light', label: '淺色', icon: 'sun' }, { id: 'dark', label: '深色', icon: 'moon' }];
+// 視覺輔助 (state.settings.vision): 色盲友善 = Blue-Teal / Amber-Orange / Violet + shape & ✓ double encoding;
+// 低視力 = black, white text, #ffe600 accents, 3px white borders, glass forced off.
+export const VISIONS = [{ id: 'standard', label: '標準', icon: 'eye' }, { id: 'colorblind', label: '色盲友善', icon: 'swatch' }, { id: 'lowvision', label: '低視力', icon: 'contrast' }];
 
 // ───────── Base = the viewer's own Settings (live) or the default look (renders) ─────────
-let BASE = { dark: false, mode: 0, transp: 0.45, blur: 0.6 };
+let BASE = { dark: false, mode: 0, transp: 0.45, blur: 0.6, vision: 0 };
 let T = {};
 export function configure(base = {}) {
   BASE = { ...BASE, ...base };
@@ -97,7 +103,7 @@ export function configure(base = {}) {
 }
 function build() {
   const b = BASE;
-  const RESET = 70.2;
+  const RESET = 77.2;
   const modeKeys = [[0, b.mode], [36.85, 1], [38.65, 0], [RESET, b.mode]];
   T.modeOf = step(modeKeys);
   T.modePill = track(modeKeys, MID);
@@ -119,7 +125,7 @@ function build() {
     };
   };
   const sa = slider('slider-a', b.transp), sb = slider('slider-b', b.blur);
-  const holdA = sa(69.99), holdB = sb(69.99);
+  const holdA = sa(76.99), holdB = sb(76.99);
   T.sliderA = (t) => (t < RESET ? sa(t) : holdA + (b.transp - holdA) * springStep(t - RESET, SLOW));
   T.sliderB = (t) => (t < RESET ? sb(t) : holdB + (b.blur - holdB) * springStep(t - RESET, SLOW));
   // Theme: tap 深色 then 淺色 (or the reverse when the viewer already uses dark) — always ends on the viewer's own.
@@ -128,14 +134,20 @@ function build() {
   const tk = [[0, d0], [43.85, 1 - d0], [46.05, d0]];
   T.themePick = step(tk);
   T.themePos = track(tk, MID);
+  // Vision: 色盲友善 → 低視力 → back to the viewer's own
+  const vk = [[0, b.vision], [47.45, 1], [49.65, 2], [52.05, b.vision]];
+  T.visPick = step(vk);
+  T.visPos = track(vk, MID);
+  T.cb = track(vk.map(([t, v]) => [t, v === 1 ? 1 : 0]), { response: 0.9, damping: 1 });
+  T.lv = track(vk.map(([t, v]) => [t, v === 2 ? 1 : 0]), { response: 0.9, damping: 1 });
 }
 build();
 
 // Tabs (shared by both views)
-const tabs = step([[0, 'home'], [5.65, 'aac'], [19.65, 'compose'], [33.65, 'settings'], [47.65, 'rehab'], [57.65, 'report'], [66.65, 'home']]);
-const webPill = track([[0, 0], [5.65, 2], [19.65, 1], [33.65, 5], [47.65, 3], [57.65, 4], [66.65, 0]], MID);
-const appPill = track([[0, 0], [5.65, 3], [19.65, 1], [33.65, 1], [47.65, 2], [57.65, 4], [66.65, 0]], MID);
-const appPillOn = track([[0, 1], [33.65, 0], [47.65, 1]], MID); // tab pill fades while Settings (gear) is open
+const tabs = step([[0, 'home'], [5.65, 'aac'], [19.65, 'compose'], [33.65, 'settings'], [54.65, 'rehab'], [64.65, 'report'], [73.65, 'home']]);
+const webPill = track([[0, 0], [5.65, 2], [19.65, 1], [33.65, 5], [54.65, 3], [64.65, 4], [73.65, 0]], MID);
+const appPill = track([[0, 0], [5.65, 3], [19.65, 1], [33.65, 1], [54.65, 2], [64.65, 4], [73.65, 0]], MID);
+const appPillOn = track([[0, 1], [33.65, 0], [54.65, 1]], MID); // tab pill fades while Settings (gear) is open
 
 // AAC: chips fly into the sentence strip, speak wave
 export const AAC = [
@@ -154,7 +166,7 @@ const composeAt = 23.45, readyAt = 24.7;
 
 // Rehab
 export const REHAB = ['我想喝水', '今天天氣很好', '謝謝你來看我'];
-const recAt = 50.45, recEnd = 53.0, scoreAt = 53.2;
+const recAt = 57.45, recEnd = 60.0, scoreAt = 60.2;
 
 // Report
 export const WEEK = [
@@ -162,22 +174,24 @@ export const WEEK = [
   { d: '週四', score: 83, says: 19 }, { d: '週五', score: 86, says: 18 }, { d: '週六', score: 88, says: 23 }, { d: '今天', score: 92, says: 26 },
 ];
 
-const subPush = track([[0, 0], [35.05, 1, { response: 0.7, damping: 0.95 }], [47.65, 0, { response: 0.01 }]], MID);
-const sheetP = track([[0, 0], [60.85, 1, { response: 0.7, damping: 0.9 }], [64.45, 0, { response: 0.65, damping: 1 }]]);
-const candPill = track([[0, -1], [readyAt, 0, { response: 0.01 }], [26.65, 1], [70, -1, { response: 0.01 }]], MID);
+const subPush = track([[0, 0], [35.05, 1, { response: 0.7, damping: 0.95 }], [54.65, 0, { response: 0.01 }]], MID);
+const sheetP = track([[0, 0], [67.85, 1, { response: 0.7, damping: 0.9 }], [71.45, 0, { response: 0.65, damping: 1 }]]);
+const candPill = track([[0, -1], [readyAt, 0, { response: 0.01 }], [26.65, 1], [77, -1, { response: 0.01 }]], MID);
 const confirmP = track([[0, 0], [28.05, 1, { response: 0.7, damping: 0.88 }], [33.0, 0, MID]]);
 
 export function stateAt(t) {
   const tab = tabs(t);
-  const RES = 70;
+  const RES = 77;
   const live = t < RES;
   return {
     t,
     dk: T.darkness(t),
-    transp: T.sliderA(t),
-    blur: T.sliderB(t),
-    mode: T.modeOf(t).v,
-    modePill: T.modePill(t),
+    // 低視力 forces 不用毛玻璃 (as the app does): glass and sliders fold away while it is on
+    transp: T.sliderA(t) * (1 - clamp(T.lv(t))),
+    blur: T.sliderB(t) * (1 - clamp(T.lv(t))),
+    mode: T.visPick(t).v === 2 ? 1 : T.modeOf(t).v,
+    modePill: Math.max(T.modePill(t), clamp(T.lv(t))),
+    vision: T.visPick(t).v, visPick: T.visPick(t).v, visPos: T.visPos(t), cb: clamp(T.cb(t)), lv: clamp(T.lv(t)),
     themePick: T.themePick(t).v, themePos: T.themePos(t),
     tab: tab.v, tabSince: t - tab.at,
     webNav: webPill(t), appNav: appPill(t), appPillOn: appPillOn(t),
@@ -198,15 +212,15 @@ export function stateAt(t) {
     // Settings
     sub: subPush(t),
     // Rehab
-    rehabPick: t >= 49.05 && live ? 0 : -1, rehabSince: t >= 49.05 ? t - 49.05 : -1,
+    rehabPick: t >= 56.05 && live ? 0 : -1, rehabSince: t >= 56.05 ? t - 56.05 : -1,
     rec: t >= recAt && t < recEnd ? t - recAt : -1,
     recLevel: speakWin(t, recAt, recEnd),
     score: t >= scoreAt && live ? 92 * easeInOut((t - scoreAt) / 1.6) : 0,
     scoreSince: t >= scoreAt && live ? t - scoreAt : -1,
     // Report
-    chart: t >= 57.9 && live ? easeInOut((t - 57.9) / 2.0) : 0,
+    chart: t >= 64.9 && live ? easeInOut((t - 64.9) / 2.0) : 0,
     sheet: sheetP(t),
-    sheetOpen: t >= 60.85 && t < 64.6, sheetRow: 0,
+    sheetOpen: t >= 67.85 && t < 71.6, sheetRow: 0,
     muted: false,
     chapter: chapterAt(t),
   };
@@ -223,6 +237,6 @@ export function soundEvents() {
   for (let i = 0; i < FRAG.length; i++) if (FRAG[i] !== ' ') ev.push({ t: TYPE_AT + i * KEY_DT, kind: 'key' });
   for (let i = 0; i < 3; i++) ev.push({ t: readyAt + 0.12 + i * 0.16, kind: 'step' });
   ev.push({ t: scoreAt + 1.6, kind: 'success' }, { t: 32.5, kind: 'success' });
-  ev.push({ t: 0.3, kind: 'chime' }, { t: 66.9, kind: 'chime' });
+  ev.push({ t: 0.3, kind: 'chime' }, { t: 73.9, kind: 'chime' });
   return ev.sort((a, b) => a.t - b.t);
 }

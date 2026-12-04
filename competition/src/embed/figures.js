@@ -57,8 +57,8 @@ export function actionsFor(i, view) {
     acts.push({ type: 'nod', at: tp.t + 0.35, amp: 6 });
   }
   for (const d of DRAGS) acts.push({ type: 'point', a: d.t0 - 0.9, b: d.t1 + 0.3, key: view === 'both' ? { web: d.key, app: d.key } : d.key });
-  acts.push({ type: 'wave', a: 0.4 + i * 0.25, b: 4.4 }, { type: 'wave', a: 66.3 + i * 0.2, b: 70.6 });
-  acts.push({ type: 'nod', at: 62.95 + i * 0.08, amp: 11 });
+  acts.push({ type: 'wave', a: 0.4 + i * 0.25, b: 4.4 }, { type: 'wave', a: 73.3 + i * 0.2, b: 77.6 });
+  acts.push({ type: 'nod', at: 69.95 + i * 0.08, amp: 11 });
   return acts;
 }
 

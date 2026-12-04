@@ -2,7 +2,7 @@
 // Sidebar + Bento home + two-column pages. 1280×720 design canvas (scaled as a whole).
 import { h, css, txt, cls, f } from './dom.js';
 import { icon } from './icons.js';
-import { MODES, THEMES, AAC, CANDS, REHAB, WEEK, FRAG, WEB_NAV } from './timeline.js';
+import { MODES, THEMES, VISIONS, AAC, CANDS, REHAB, WEEK, FRAG, WEB_NAV } from './timeline.js';
 import { springStep, clamp, smooth } from './spring.js';
 import { tapsFor, microFx, applyFx } from './fx.js';
 import { btn, showPage, stagger, Slider, Seg, Wave, Ring, Chart, materialTile } from './ui.js';
@@ -14,7 +14,7 @@ const NAV = [
 const TITLES = { home: '午安', compose: '重組', aac: '圖卡', rehab: '復健', report: '報表', settings: '設定' };
 const navY = (n) => 84 + n * 58 + 18 * clamp(n - 4, 0, 1);
 const SET_ROWS = [
-  { id: 'prefs', label: '偏好', icon: 'sliders', sub: '主題・玻璃效果' }, { id: 'llm', label: '文字供應商', icon: 'chat' },
+  { id: 'prefs', label: '偏好', icon: 'sliders', sub: '主題・玻璃效果・視覺輔助' }, { id: 'llm', label: '文字供應商', icon: 'chat' },
   { id: 'tts', label: '語音供應商', icon: 'speaker' }, { id: 'a11y', label: '無障礙操作', icon: 'hand' },
   { id: 'care', label: '使用模式', icon: 'person' }, { id: 'sos', label: '緊急通報', icon: 'shield' },
 ];
@@ -92,6 +92,7 @@ export class WebScene {
       h('div', { class: 'set-list glass' }, ...this.setRows));
     k['set-back'] = btn('set-back', icon('back', 22) + '<span>設定</span>');
     this.themeSeg = new Seg(THEMES, (i) => `theme-${i}`, k, 'theme-seg');
+    this.visionSeg = new Seg(VISIONS, (i) => `vision-${i}`, k, 'vision-seg');
     this.modeTiles = MODES.map((m, i) => materialTile(m, i, k));
     this.sa = new Slider('slider-a', 'drop', '透明度', k);
     this.sb = new Slider('slider-b', 'blur', '模糊度', k);
@@ -103,7 +104,8 @@ export class WebScene {
     this.setSub = h('div', { class: 'set-sub' }, k['set-back'],
       h('div', { class: 'sub-l' },
         h('div', { class: 'grp' }, h('label', { text: '介面主題' }), this.themeSeg.el),
-        h('div', { class: 'grp' }, h('label', { text: '玻璃效果' }), h('div', { class: 'tiles two' }, ...this.modeTiles))),
+        h('div', { class: 'grp' }, h('label', { text: '玻璃效果' }), h('div', { class: 'tiles two' }, ...this.modeTiles)),
+        h('div', { class: 'grp' }, h('label', { text: '視覺輔助' }), this.visionSeg.el)),
       h('div', { class: 'sub-r glass' }, this.preview, this.slGroup, k['set-mute']));
     this.pageSettings = h('section', { class: 'page p-settings' }, this.setIndex, this.setSub);
 
@@ -212,6 +214,7 @@ export class WebScene {
       SET_ROWS.forEach((r) => fx(`set-${r.id}`));
       fx('set-back'); fx('set-mute');
       this.themeSeg.update(s.themePos, s.themePick, T, t);
+      this.visionSeg.update(s.visPos ?? 0, s.visPick ?? 0, T, t);
       this.modeTiles.forEach((el, i) => { cls(el, 'on', s.mode === i); fx(`mode-${i}`); });
       this.sa.update(s.transp, false); this.sb.update(s.blur, false);
       const fold = Math.min(1, Math.max(0, s.modePill));
