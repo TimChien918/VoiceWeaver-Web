@@ -1,4 +1,7 @@
 // Large, high-contrast line icons (no emoji, no text dependence).
+// 'logo' is VoiceWeaver's own brand mark (woven sound wave + sprout); 'appicon' is the App icon.
+import markUrl from './assets/mark.webp';
+import appIconUrl from './assets/appicon.webp';
 const P = {
   logo: '<path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 3.5V17h-3A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M7 11.2c1.5-1.6 2.7-1.6 4 0s2.5 1.6 4 0 1.8-.9 2-.4"/>',
   person: '<circle cx="12" cy="7.5" r="3.6"/><path d="M5 20.5c.6-3.9 3.3-6 7-6s6.4 2.1 7 6"/>',
@@ -59,5 +62,7 @@ const P = {
   desktop: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 20.5h7M12 17v3.5"/>',
 };
 export function icon(name, size = 24, sw = 1.9) {
+  if (name === 'logo') return `<img class="ic brand-mark" src="${markUrl}" width="${Math.round(size * 1.3)}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+  if (name === 'appicon') return `<img class="ic app-icon" src="${appIconUrl}" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
 }

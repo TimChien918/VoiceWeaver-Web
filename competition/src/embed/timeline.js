@@ -10,13 +10,13 @@ const SLOW = { response: 0.9, damping: 1 };
 const MID = { response: 0.65, damping: 1 };
 
 export const CHAPTERS = [
-  { id: 'intro', t0: 0, t1: 5, icon: 'logo', label: 'VoiceWeaver' },
+  { id: 'intro', t0: 0, t1: 5, icon: 'appicon', label: 'VoiceWeaver' },
   { id: 'aac', t0: 5, t1: 19, icon: 'grid', label: '圖卡' },
   { id: 'compose', t0: 19, t1: 33, icon: 'chat', label: '重組' },
   { id: 'settings', t0: 33, t1: 47, icon: 'sliders', label: '設定' },
   { id: 'rehab', t0: 47, t1: 57, icon: 'mic', label: '復健' },
   { id: 'report', t0: 57, t1: 66, icon: 'chart', label: '報表' },
-  { id: 'outro', t0: 66, t1: 72, icon: 'logo', label: 'VoiceWeaver' },
+  { id: 'outro', t0: 66, t1: 72, icon: 'appicon', label: 'VoiceWeaver' },
 ];
 export const chapterAt = (t) => CHAPTERS.findIndex((c) => t >= c.t0 && t < c.t1);
 

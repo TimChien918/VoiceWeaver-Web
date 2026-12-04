@@ -68,7 +68,9 @@ export function actionsFor(i, view) {
     if (inner) acts.push({ type: 'point', a: d.t0 - 0.9, b: d.t1 + 0.3, key });
     else acts.push({ type: 'lean', a: d.t0 - 0.9, b: d.t1 + 0.3 });
   }
-  acts.push({ type: 'wave', a: 0.4 + i * 0.18, b: 4.4, back: !inner }, { type: 'wave', a: 66.3 + i * 0.15, b: 70.6, back: !inner });
+  // Hello / goodbye: the inner pair waves toward the audience; the outer pair (near the frame edge) nods, so no hand leaves the frame.
+  if (inner) acts.push({ type: 'wave', a: 0.4 + i * 0.18, b: 4.4 }, { type: 'wave', a: 66.3 + i * 0.15, b: 70.6 });
+  else acts.push({ type: 'nod', at: 1.2 + i * 0.1, amp: 9 }, { type: 'lean', a: 0.6, b: 4.2 }, { type: 'nod', at: 67.2 + i * 0.1, amp: 9 }, { type: 'lean', a: 66.4, b: 70.4 });
   acts.push({ type: 'nod', at: 62.95 + i * 0.08, amp: 11 });
   return acts;
 }

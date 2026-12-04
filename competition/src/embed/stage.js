@@ -179,7 +179,7 @@ export class StageView {
     this.web = new WebScene();
     this.screen = h('div', { class: 'st-screen' }, this.web.el);
     this.display = h('div', { class: 'st-display' }, this.screen, h('div', { class: 'st-chin' }));
-    this.brand = h('div', { class: 'st-brand', html: icon('logo', 34) + '<span>VoiceWeaver</span>' });
+    this.brand = h('div', { class: 'st-brand', html: icon('logo', 34) + '<span>VoiceWeaver</span><em>語織者</em>' });
     this.chap = new Chapter('big');
     this.layout = castLayout({ l: DISPLAY.l, r: DISPLAY.l + DISPLAY.w, h: DISPLAY.h });
     this.cast = cast ? new Cast('web') : null;
