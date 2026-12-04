@@ -89,12 +89,12 @@ else if (MODE === 'tutorial') {
   layout();
   addEventListener('resize', () => { const n = pick(); if ((n === 'phone') !== (view.W === 412)) mount(n, { touch: true }); layout(); });
   const render = (t) => { t = ((t % DUR) + DUR) % DUR; const s = stateAt(t); applyRoot(s, 1); view.render(t, s); };
-  new Player({ render, dur: DUR, start: Number(q.get('t')) || 0, audio: new LiveAudio({ pad: true }), cast: stageOpts, surface: root });
+  new Player({ render, dur: DUR, start: Number(q.get('t')) || 0, audio: new LiveAudio(), cast: stageOpts, surface: root });
 }
 
 // ───────── iPad 實拍模式 (default) ─────────
 else {
-  const audio = new LiveAudio({ pad: false });
+  const audio = new LiveAudio();
   const ctrl = new LiveController({ sfx: (k) => audio.fire(k) });
   const t0 = performance.now();
   const clock = () => (performance.now() - t0) / 1000;

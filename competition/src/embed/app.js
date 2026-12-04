@@ -157,9 +157,9 @@ export class AppScene {
       stagger(this.cands, s.candSince, 0.16, 24);
       this.cands.forEach((el, i) => { cls(el, 'on', s.candSel === i); fx(`cand-${i}`); });
       const sv = s.candSince >= 0 ? springStep(s.candSince - 0.5, { response: 0.6 }) : 0;
-      css(k['speak-btn'], 'opacity', String(f(sv))); css(k['speak-btn'], 'visibility', sv < 0.01 ? 'hidden' : 'visible');
+      css(k['speak-btn'], 'opacity', String(f(sv))); css(k['speak-btn'], 'visibility', sv < 0.01 ? 'hidden' : 'inherit');
       css(this.confirm, 'transform', `translateY(${f((1 - s.confirm) * 110, 2)}%)`);
-      css(this.confirm, 'visibility', s.confirm < 0.005 ? 'hidden' : 'visible');
+      css(this.confirm, 'visibility', s.confirm < 0.005 ? 'hidden' : 'inherit');
       if (s.candSel >= 0) txt(this.confirmTxt, CANDS[s.candSel]);
       this.cWave.update(s.composeSpeak, t);
     }
@@ -167,8 +167,8 @@ export class AppScene {
     if (pg(this.pSettings, 'settings') > 0) {
       const p = s.sub;
       css(this.setIndex, 'transform', `translateX(${f(-p * 32, 2)}%)`); css(this.setIndex, 'opacity', String(f(1 - p * 0.9)));
-      css(this.setIndex, 'visibility', p > 0.995 ? 'hidden' : 'visible');
-      css(this.setSub, 'transform', `translateX(${f((1 - p) * 104, 2)}%)`); css(this.setSub, 'visibility', p < 0.005 ? 'hidden' : 'visible');
+      css(this.setIndex, 'visibility', p > 0.995 ? 'hidden' : 'inherit');
+      css(this.setSub, 'transform', `translateX(${f((1 - p) * 104, 2)}%)`); css(this.setSub, 'visibility', p < 0.005 ? 'hidden' : 'inherit');
       SET_ROWS.forEach((r) => fx(`set-${r.id}`)); fx('set-back'); fx('set-mute');
       this.themeSeg.update(s.themePos, s.themePick, T, t);
       this.modeTiles.forEach((el, i) => { cls(el, 'on', s.mode === i); fx(`mode-${i}`); });
@@ -198,8 +198,8 @@ export class AppScene {
 
     const sp = s.sheet;
     css(this.sheet, 'transform', `translateX(${f((1 - sp) * 106, 2)}%)`);
-    css(this.sheet, 'visibility', sp < 0.003 ? 'hidden' : 'visible');
-    css(this.scrim, 'opacity', String(f(clamp(sp)))); css(this.scrim, 'visibility', sp < 0.003 ? 'hidden' : 'visible');
+    css(this.sheet, 'visibility', sp < 0.003 ? 'hidden' : 'inherit');
+    css(this.scrim, 'opacity', String(f(clamp(sp)))); css(this.scrim, 'visibility', sp < 0.003 ? 'hidden' : 'inherit');
     this.sheetRing.update(92 * clamp(sp)); fx('sheet-close');
   }
 }

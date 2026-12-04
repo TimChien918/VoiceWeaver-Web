@@ -46,17 +46,30 @@ export class Figure {
 }
 
 // Who does what, when — derived from the shared timeline.
+// Only the figure nearest the screen on each side ever points (0 on the left, 2 on the right), so an arm never
+// crosses a neighbour's head. The outer figures (1, 3) nod along and wave with the arm away from the group.
+// view: 'web' | 'app' → string keys;  'both' → { web, app } keys (the shared cast of the 混剪 view).
+const sideOf = (who) => (who < 2 ? 0 : 2);
 export function actionsFor(i, view) {
   const acts = [];
+  const inner = i === 0 || i === 2;
+  const keyOf = (tp) => (view === 'both' ? { web: tp.web, app: tp.app } : tp[view]);
   for (const tp of TAPS) {
-    if (tp.who !== i || !tp[view]) continue;
-    acts.push({ type: 'point', a: tp.t - 1.5, b: tp.t + 0.5, key: tp[view] });
-    acts.push({ type: 'nod', at: tp.t + 0.35, amp: 7 });
+    if (sideOf(tp.who) !== (inner ? i : i - 1)) continue;
+    if (view !== 'both' && !tp[view]) continue;
+    if (inner) {
+      acts.push({ type: 'point', a: tp.t - 1.5, b: tp.t + 0.5, key: keyOf(tp) });
+      acts.push({ type: 'nod', at: tp.t + 0.35, amp: 7 });
+    } else acts.push({ type: 'nod', at: tp.t + 0.5, amp: 5 }, { type: 'lean', a: tp.t - 1.2, b: tp.t + 0.6 });
   }
-  for (const d of DRAGS) if (d.who === i) acts.push({ type: 'point', a: d.t0 - 0.9, b: d.t1 + 0.3, key: d.key });
-  acts.push({ type: 'wave', a: 0.4 + i * 0.18, b: 4.4 }, { type: 'wave', a: 66.3 + i * 0.15, b: 70.6 });
-  acts.push({ type: 'nod', at: 62.95 + i * 0.08, amp: 13 });
-  if (i === 2) acts.push({ type: 'nod', at: 36.05, amp: 13 });
+  for (const d of DRAGS) {
+    if (sideOf(d.who) !== (inner ? i : i - 1)) continue;
+    const key = view === 'both' ? { web: d.key, app: d.key } : d.key;
+    if (inner) acts.push({ type: 'point', a: d.t0 - 0.9, b: d.t1 + 0.3, key });
+    else acts.push({ type: 'lean', a: d.t0 - 0.9, b: d.t1 + 0.3 });
+  }
+  acts.push({ type: 'wave', a: 0.4 + i * 0.18, b: 4.4, back: !inner }, { type: 'wave', a: 66.3 + i * 0.15, b: 70.6, back: !inner });
+  acts.push({ type: 'nod', at: 62.95 + i * 0.08, amp: 11 });
   return acts;
 }
 
@@ -67,13 +80,22 @@ export function solvePose(t, i, acts, shoulderWorld, target, mirror) {
   const ph = i * 1.7;
   const idleA = -9 + 2.5 * Math.sin(t * 1.1 + ph), idleB = 8;
   let a = idleA, b = idleB, lean = 0, head = 1.5 * Math.sin(t * 0.7 + ph);
-  // Waves
+  let a2 = 9 - 2 * Math.sin(t * 1.1 + ph), b2 = -6;
+  // Waves — front arm for the inner figures (open space toward the screen), back arm for the outer ones.
   for (const w of acts) {
     if (w.type !== 'wave') continue;
     const k = win(t, w.a, w.b, { response: 0.9 });
     if (k <= 0) continue;
-    const wa = -152, wb = 18 + 26 * Math.sin(2 * Math.PI * 1.15 * (t - w.a));
-    a += k * (wa - a); b += k * (wb - b); head += k * 4 * Math.sin(2 * Math.PI * 0.6 * (t - w.a));
+    const osc = 18 + 26 * Math.sin(2 * Math.PI * 1.15 * (t - w.a));
+    if (w.back) { a2 += k * (165 - a2); b2 += k * (-osc - b2); }
+    else { a += k * (-152 - a); b += k * (osc - b); }
+    head += k * 4 * Math.sin(2 * Math.PI * 0.6 * (t - w.a));
+  }
+  // Attentive lean (outer figures follow their partner's demo with the body, arms stay down)
+  for (const l of acts) {
+    if (l.type !== 'lean') continue;
+    const k = win(t, l.a, l.b, { response: 0.8 });
+    if (k > 0) { lean += k * -3; head += k * -4; }
   }
   // Points (blend consecutive targets by weight)
   let wsum = 0, ang = 0;
@@ -100,7 +122,7 @@ export function solvePose(t, i, acts, shoulderWorld, target, mirror) {
     if (tau < 0 || tau > 1.1) continue;
     head += n.amp * Math.sin((Math.PI * tau) / 0.45) * Math.max(0, 1 - tau / 1.1) * (tau < 0.9 ? 1 : 0.5);
   }
-  return { a, b, a2: 9 - 2 * Math.sin(t * 1.1 + ph), b2: -6, lean, head, breath: 1 + 0.008 * Math.sin(t * 1.6 + ph), sway: 2.2 * Math.sin(t * 0.45 + ph) };
+  return { a, b, a2, b2, lean, head, breath: 1 + 0.008 * Math.sin(t * 1.6 + ph), sway: 2.2 * Math.sin(t * 0.45 + ph) };
 }
 
 export const shoulderOffset = (mirror, scale) => ({ x: (mirror ? -SHOULDER.x : SHOULDER.x) * scale, y: SHOULDER.y * scale });

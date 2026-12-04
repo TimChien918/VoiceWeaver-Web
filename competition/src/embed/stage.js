@@ -65,7 +65,7 @@ class Touch {
       }
     }
     if (!pos || pres < 0.004) { css(this.el, 'visibility', 'hidden'); return; }
-    css(this.el, 'visibility', 'visible');
+    css(this.el, 'visibility', 'inherit');
     const sc = this.scale;
     css(this.el, 'transform', `translate(${f(pos.x, 2)}px, ${f(pos.y, 2)}px) scale(${sc})`);
 
@@ -108,7 +108,7 @@ class Chapter {
       const el = this.items[i];
       css(el, 'opacity', String(f(o)));
       css(el, 'transform', `translateY(${f((1 - o) * 14, 2)}px) scale(${f(0.96 + 0.04 * o, 4)})`);
-      css(el, 'visibility', o < 0.003 ? 'hidden' : 'visible');
+      css(el, 'visibility', o < 0.003 ? 'hidden' : 'inherit');
     });
     CHAPTERS.slice(1, -1).forEach((c, i) => {
       const o = win(t, c.t0, c.t1, { response: 0.7 });
@@ -120,59 +120,93 @@ class Chapter {
 }
 
 // ───────── Silhouette cast ─────────
+// Always exactly four figures — two each side of whatever screen is on stage. Their size, spacing and floor
+// are derived from the device's on-stage box, so the same four people re-space and re-scale smoothly when
+// the picture cuts between the desktop display and the phone close-up (no second cast, no doubling).
+export function castLayout(dev) {
+  // dev: { l, r, h } — the device's left/right edges and its height in view px
+  const s = clamp(dev.h / 812, 0.74, 0.9);
+  const gap = 64 + 40 * s;          // inner figure ↔ device edge
+  const step = 196 * s;             // inner ↔ outer: wider than an arm's reach, so limbs never overlap
+  return {
+    s, floor: 1046,
+    slots: [
+      { x: dev.l - gap, mirror: false }, { x: dev.l - gap - step, mirror: false },
+      { x: dev.r + gap, mirror: true }, { x: dev.r + gap + step, mirror: true },
+    ],
+  };
+}
+const lerp = (a, b, k) => a + (b - a) * k;
+export function mixLayout(A, B, k) {
+  return { s: lerp(A.s, B.s, k), floor: lerp(A.floor, B.floor, k), slots: A.slots.map((sl, i) => ({ x: lerp(sl.x, B.slots[i].x, k), mirror: sl.mirror })) };
+}
+
 class Cast {
-  // slots: [{x, mirror}] indexed by `who`; feet on y = floor
-  constructor(view, slots, floor, scale) {
-    this.view = view; this.floor = floor; this.scale = scale;
-    this.figs = slots.map((sl, i) => {
-      const fig = new Figure(sl.mirror, scale);
-      css(fig.el, 'left', `${f(sl.x - 170 * scale, 2)}px`);
-      css(fig.el, 'top', `${f(floor - 532 * scale, 2)}px`);
-      return { fig, ...sl, acts: actionsFor(i, view) };
+  constructor(view) {
+    this.figs = [0, 1, 2, 3].map((i) => {
+      const fig = new Figure(i >= 2, 1);
+      css(fig.el, 'left', '0px'); css(fig.el, 'top', '0px'); css(fig.el, 'transform-origin', '0 0');
+      return { fig, acts: actionsFor(i, view) };
     });
     this.el = h('div', { class: 'cast' }, ...this.figs.map((x) => x.fig.el));
   }
-  update(t, locate) {
-    const cw = castWeight(t, opts.cast);
-    css(this.el, 'visibility', cw < 0.003 ? 'hidden' : 'visible');
+  // target(key) → {x, y} in view px
+  update(t, layout, target, cw = castWeight(t, opts.cast)) {
+    css(this.el, 'visibility', cw < 0.003 ? 'hidden' : 'inherit');
     if (cw < 0.003) return;
+    const { s, floor, slots } = layout;
     this.figs.forEach((x, i) => {
-      const hip = { x: x.x, y: this.floor - 232 * this.scale };
-      const so = shoulderOffset(x.mirror, this.scale);
+      const sl = slots[i];
+      const hip = { x: sl.x, y: floor - 232 * s };
+      const so = shoulderOffset(sl.mirror, s);
       const sh = { x: hip.x + so.x, y: hip.y + so.y };
-      x.fig.pose(solvePose(t, i, x.acts, () => sh, (key) => center(locate(key)), x.mirror));
-      // gentle entrance: each one rises in turn
-      // gentle entrance: each one rises in turn; walks off-floor (fades + sinks) for pure-picture segments
-      const e = cw * springStep(t - 0.15 - i * 0.14, { response: 1.0 }) * (1 - smooth((t - 70.7 - i * 0.05) / 0.9));
+      x.fig.pose(solvePose(t, i, x.acts, () => sh, target, sl.mirror));
+      // gentle entrance: each one rises in turn; walks off-floor (fades + sinks) for full-screen segments
+      const e = cw * cw * springStep(t - 0.15 - i * 0.14, { response: 1.0 }) * (1 - smooth((t - 70.7 - i * 0.05) / 0.9));
       css(x.fig.el, 'opacity', String(f(e)));
-      css(x.fig.el, 'transform', `translateY(${f((1 - e) * 34, 2)}px)`);
+      css(x.fig.el, 'transform', `translate(${f(sl.x - 170 * s, 2)}px, ${f(floor - 532 * s + (1 - e) * 34, 2)}px) scale(${f(s, 4)})`);
     });
   }
 }
 
 // ───────── 16:9 stage: web lite on a display ─────────
+// In 無人物 segments the display grows to fill the whole frame (full-bleed UI); with people it settles back
+// to the framed display so there is room for them to stand and point.
+const DISPLAY = { l: 368, t: 52, w: 1184, h: 700, pad: 12, sw: 1160, sh: 652.5 };
 export class StageView {
-  constructor() {
+  constructor({ cast = true } = {}) {
     this.W = 1920; this.H = 1080;
     this.web = new WebScene();
     this.screen = h('div', { class: 'st-screen' }, this.web.el);
     this.display = h('div', { class: 'st-display' }, this.screen, h('div', { class: 'st-chin' }));
     this.brand = h('div', { class: 'st-brand', html: icon('logo', 34) + '<span>VoiceWeaver</span>' });
     this.chap = new Chapter('big');
-    // `who` 0/1 on the left (0 nearest the screen), 2/3 on the right, mirrored to face it.
-    this.cast = new Cast('web', [{ x: 296, mirror: false }, { x: 140, mirror: false }, { x: 1624, mirror: true }, { x: 1780, mirror: true }], 1046, 0.86);
+    this.layout = castLayout({ l: DISPLAY.l, r: DISPLAY.l + DISPLAY.w, h: DISPLAY.h });
+    this.cast = cast ? new Cast('web') : null;
     this.touch = new Touch('web', 1);
-    this.el = h('div', { class: 'view stage' }, h('div', { class: 'st-floor' }), this.brand, this.display, this.chap.el, this.cast.el, this.touch.el);
+    this.floor = h('div', { class: 'st-floor' });
+    this.el = h('div', { class: 'view stage' }, this.floor, this.brand, this.display, this.chap.el, ...(this.cast ? [this.cast.el] : []), this.touch.el);
   }
   locate = (key) => relRect(this.web.k[key], this.el);
-  render(t, s) {
+  target = (key) => center(this.locate(typeof key === 'string' ? key : key.web));
+  // full: 0 = framed display, 1 = full-bleed
+  render(t, s, full = 1 - castWeight(t, opts.cast)) {
     this.web.update(s);
     const e = envelope(t);
-    css(this.display, 'opacity', String(f(e)));
-    css(this.display, 'transform', `translateY(${f((1 - e) * 24, 2)}px) scale(${f(0.975 + 0.025 * e, 4)})`);
-    css(this.brand, 'opacity', String(f(e)));
-    this.chap.update(t, e);
-    this.cast.update(t, this.locate);
+    const u = easeInOut(full);
+    const k = 1920 / DISPLAY.sw;                         // screen → frame width
+    const sc = lerp(1, k, u);
+    const tx = lerp(0, -DISPLAY.l - DISPLAY.pad * k, u), ty = lerp(0, -DISPLAY.t - DISPLAY.pad * k, u);
+    const ent = (1 - e) * (1 - u);
+    css(this.display, 'opacity', String(f(Math.max(e, u))));
+    css(this.display, 'transform', `translate(${f(tx, 2)}px, ${f(ty + ent * 24, 2)}px) scale(${f(sc * (0.975 + 0.025 * Math.max(e, u)), 5)})`);
+    css(this.display, 'border-radius', `${f(36 * (1 - u), 2)}px`);
+    css(this.screen, 'border-radius', `${f(26 * (1 - u), 2)}px`);
+    const chrome = e * (1 - u);
+    css(this.brand, 'opacity', String(f(chrome)));
+    css(this.floor, 'opacity', String(f(1 - u)));
+    this.chap.update(t, chrome);
+    this.cast?.update(t, this.layout, this.target);
     this.touch.update(t, this.locate);
   }
 }
@@ -199,7 +233,7 @@ export class PhoneDevice {
 }
 
 export class CloseupView {
-  constructor() {
+  constructor({ cast = true } = {}) {
     this.W = 1920; this.H = 1080;
     this.dev = new PhoneDevice(960);
     this.app = this.dev.app;
@@ -207,15 +241,17 @@ export class CloseupView {
     css(this.dev.el, 'left', `${f(960 - bw / 2, 2)}px`);
     css(this.dev.el, 'top', `${f((1080 - bh) / 2, 2)}px`);
     this.chap = new Chapter('pill');
-    this.cast = new Cast('app', [{ x: 600, mirror: false }, { x: 436, mirror: false }, { x: 1320, mirror: true }, { x: 1484, mirror: true }], 1046, 0.86);
+    this.layout = castLayout({ l: 960 - bw / 2, r: 960 + bw / 2, h: bh });
+    this.cast = cast ? new Cast('app') : null;
     this.touch = new Touch('app', 0.9);
-    this.el = h('div', { class: 'view closeup' }, h('div', { class: 'cu-amb' }, h('i'), h('i')), h('div', { class: 'st-floor' }), this.dev.el, this.chap.el, this.cast.el, this.touch.el);
+    this.el = h('div', { class: 'view closeup' }, h('div', { class: 'cu-amb' }, h('i'), h('i')), h('div', { class: 'st-floor' }), this.dev.el, this.chap.el, ...(this.cast ? [this.cast.el] : []), this.touch.el);
   }
   locate = (key) => relRect(this.app.k[key], this.el);
+  target = (key) => center(this.locate(typeof key === 'string' ? key : key.app));
   render(t, s) {
     this.app.update(s);
     this.chap.update(t, 1);
-    this.cast.update(t, this.locate);
+    this.cast?.update(t, this.layout, this.target);
     this.touch.update(t, this.locate);
   }
 }
@@ -275,20 +311,31 @@ export const closeupWeight = (t) => {
 export class MixView {
   constructor() {
     this.W = 1920; this.H = 1080;
-    this.stage = new StageView();
-    this.cu = new CloseupView();
-    this.el = h('div', { class: 'view mix' }, this.stage.el, this.cu.el);
+    this.stage = new StageView({ cast: false });
+    this.cu = new CloseupView({ cast: false });
+    // One cast for the whole film, drawn above both pictures: it re-spaces between the display and the phone.
+    this.cast = new Cast('both');
+    this.el = h('div', { class: 'view mix' }, this.stage.el, this.cu.el, this.cast.el);
   }
   render(t, s) {
     const w = closeupWeight(t);
-    if (w < 0.999) this.stage.render(t, s);
-    css(this.stage.el, 'visibility', w >= 0.999 ? 'hidden' : 'visible');
-    css(this.cu.el, 'visibility', w <= 0.001 ? 'hidden' : 'visible');
+    const cw = castWeight(t, opts.cast);
+    if (w < 0.999) this.stage.render(t, s, 1 - cw);
+    css(this.stage.el, 'visibility', w >= 0.999 ? 'hidden' : 'inherit');
+    css(this.cu.el, 'visibility', w <= 0.001 ? 'hidden' : 'inherit');
     if (w > 0.001) {
       this.cu.render(t, s);
       css(this.cu.el, 'opacity', String(f(w, 4)));
       css(this.cu.el, 'transform', `scale(${f(1.035 - 0.035 * w, 4)})`);
     }
+    const k = easeInOut(w);
+    const layout = mixLayout(this.stage.layout, this.cu.layout, k);
+    const target = (key) => {
+      const a = w < 0.999 ? this.stage.target(key) : null, b = w > 0.001 ? this.cu.target(key) : null;
+      if (a && b) return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) };
+      return a || b;
+    };
+    this.cast.update(t, layout, target, cw);
   }
 }
 

@@ -11,7 +11,7 @@ export const btn = (cl, html, kids = []) => addSheen(h('div', { class: cl, html 
 export function showPage(el, on, since, rise = 16) {
   const k = on ? springStep(since, { response: 0.75 }) : 0;
   css(el, 'opacity', String(f(k)));
-  css(el, 'visibility', k < 0.002 ? 'hidden' : 'visible');
+  css(el, 'visibility', k < 0.002 ? 'hidden' : 'inherit');
   css(el, 'transform', `translateY(${f((1 - k) * rise, 2)}px)`);
   return k;
 }
