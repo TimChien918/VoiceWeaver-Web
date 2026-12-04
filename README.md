@@ -488,6 +488,7 @@ match /grants/{uid} {
 ```text
 index.html              主介面（重組、復健、報表、圖卡、歷史、設定六個分頁 + 求救／鎖定彈窗）
 style.css               深/淺色主題、響應式樣式、四種視覺風格
+css/loom.css            1.7「織頁」版面：書脊導覽、首頁織布機、各頁雙欄編排（疊在 style.css 上，只改外觀）
 css/admin.css           開發者控制中心的樣式（只有管理員會載入）
 config.example.js    →  另存 config.js 填入 Firebase 設定
 s2t_map.txt / s2t_phrases.txt   簡轉繁字元／詞組對照表（zhconv.js 用）

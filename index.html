@@ -10,50 +10,55 @@
 <!-- 這一版是哪一版。由 tools/stamp-version.py 跟著 ?v= 一起更新。
      沒有這個東西的話，「網頁到底有沒有更新」誰都答不出來——只能猜快取、猜部署，
      而每猜一次就是使用者再白試一次。畫面右下角會顯示它，錯誤訊息也會帶著它。 -->
-<meta name="app-version" content="1.6.2" />
+<meta name="app-version" content="1.7.0" />
 <!-- 品牌字體 Noto Sans TC（依字元切片下載，只抓畫面用到的字）。連不到時 style.css 的字體堆疊
      會退回各平台系統中文字，日文、韓文介面另有各自的後備。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&amp;display=swap" />
-<link rel="stylesheet" href="style.css?v=1.6.2" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&amp;family=Noto+Serif+TC:wght@600;700;900&amp;display=swap" />
+<link rel="stylesheet" href="style.css?v=1.7.0" />
+<!-- 1.7「織頁」版面：新的版面骨架與視覺層，疊在 style.css 上面（只改外觀，不動任何 id／data-*）。 -->
+<link rel="stylesheet" href="css/loom.css?v=1.7.0" />
 </head>
 <body>
-  <!-- 登入閘＝品牌開場。深綠底上漂著幾個「碎詞」，一條暖黃絲線穿過畫面：
-       產品在做的事（把碎詞拾起、織成句子）第一眼就看得到。 -->
+  <!-- 登入閘＝品牌開場（1.7「織頁」版面）。左半是深綠封面：碎詞漂在上面，一條暖黃絲線穿過，
+       大字襯線標語像書的扉頁；右半是米色紙頁，只放入口。手機上封面縮成上半部，入口卡疊在下面。
+       三個賣點用 01–03 編號而不是 emoji：這是產品的封面，要像一本書，不像一張傳單。 -->
   <div id="login" class="login hidden">
-    <div class="login-deco" aria-hidden="true">
-      <span class="ld-word" style="--x:7%;--y:12%;--d:0s">水</span>
-      <span class="ld-word" style="--x:78%;--y:9%;--d:-2s">謝謝</span>
-      <span class="ld-word" style="--x:46%;--y:4%;--d:-4s">回家</span>
-      <span class="ld-word" style="--x:4%;--y:58%;--d:-1s">想</span>
-      <span class="ld-word" style="--x:16%;--y:86%;--d:-3s">家人</span>
-      <span class="ld-word" style="--x:70%;--y:88%;--d:-5s">休息</span>
-      <svg class="ld-thread" viewBox="0 0 1200 800" preserveAspectRatio="none"><path pathLength="1" d="M-40 560 C 180 380, 360 720, 600 520 S 980 260, 1240 420"/></svg>
-    </div>
-    <div class="login-wrap">
+    <section class="login-cover">
+      <div class="login-deco" aria-hidden="true">
+        <span class="ld-word" style="--x:9%;--y:14%;--d:0s">水</span>
+        <span class="ld-word" style="--x:70%;--y:10%;--d:-2s">謝謝</span>
+        <span class="ld-word" style="--x:44%;--y:5%;--d:-4s">回家</span>
+        <span class="ld-word" style="--x:82%;--y:44%;--d:-1s">想</span>
+        <span class="ld-word" style="--x:22%;--y:88%;--d:-3s">家人</span>
+        <span class="ld-word" style="--x:74%;--y:86%;--d:-5s">休息</span>
+        <svg class="ld-thread" viewBox="0 0 1200 800" preserveAspectRatio="none"><path pathLength="1" d="M-40 560 C 180 380, 360 720, 600 520 S 980 260, 1240 420"/></svg>
+      </div>
       <div class="login-hero">
         <p class="login-eyebrow">VoiceWeaver</p>
         <h2 class="login-motto" data-i18n="login.motto">讓說不出口的話，被世界聽見。</h2>
-        <ul class="login-points">
-          <li><span class="lp-ico" aria-hidden="true">🧩</span><span data-i18n="login.p1">把碎詞拾起，AI 織成三個候選句</span></li>
-          <li><span class="lp-ico" aria-hidden="true">✅</span><span data-i18n="login.p2">由你本人確認，才說出口</span></li>
-          <li><span class="lp-ico" aria-hidden="true">🛟</span><span data-i18n="login.p3">圖卡、語音復健與危機守護</span></li>
-        </ul>
+        <ol class="login-points">
+          <li><span class="lp-ico" aria-hidden="true">01</span><span data-i18n="login.p1">把碎詞拾起，AI 織成三個候選句</span></li>
+          <li><span class="lp-ico" aria-hidden="true">02</span><span data-i18n="login.p2">由你本人確認，才說出口</span></li>
+          <li><span class="lp-ico" aria-hidden="true">03</span><span data-i18n="login.p3">圖卡、語音復健與危機守護</span></li>
+        </ol>
       </div>
+    </section>
+    <section class="login-page">
       <div class="login-card">
         <!-- 與分頁圖示同一個圖：對話框＋三個碎詞＋暖黃絲線。inline SVG 才能讓三個點依序浮現、絲線織進來。
              aria-hidden：旁邊的 h1 已經念出產品名，讀屏不必念兩次。 -->
         <div class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f6f5e"/><path d="M16 9h32a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H34l-7 6v-6H16a6 6 0 0 1-6-6V15a6 6 0 0 1 6-6z" fill="#fff"/><circle class="lm-dot" cx="22" cy="21" r="3" fill="#2f6f5e"/><circle class="lm-dot" cx="32" cy="21" r="3" fill="#2f6f5e"/><circle class="lm-dot" cx="42" cy="21" r="3" fill="#2f6f5e"/><path class="lm-thread" d="M9 43c5 14 41 14 46 0" pathLength="1" fill="none" stroke="#ffd27a" stroke-width="5" stroke-linecap="round"/></svg></div>
-      <h1 data-i18n="app.name">語織者 VoiceWeaver</h1>
-      <p class="muted" data-i18n="login.tagline">中風失語者的 AI 溝通與居家復健系統</p>
-      <!-- 最簡入口：一顆大按鈕直接開始（免帳號）；Google 登入給照護者做跨裝置同步 -->
-      <button id="btnAnon" class="btn primary big" data-i18n="login.anon">▶ 直接開始</button>
-      <button id="btnGoogle" class="btn ghost" data-i18n="login.google">使用 Google 登入（跨裝置同步）</button>
-      <p class="tiny muted" data-i18n="login.note">「直接開始」資料存在這台裝置。照護者用 Google 登入，設定與圖卡換裝置也會跟著走。</p>
-      <p id="loginErr" class="tiny err"></p>
+        <h1 data-i18n="app.name">語織者 VoiceWeaver</h1>
+        <p class="muted" data-i18n="login.tagline">中風失語者的 AI 溝通與居家復健系統</p>
+        <!-- 最簡入口：一顆大按鈕直接開始（免帳號）；Google 登入給照護者做跨裝置同步 -->
+        <button id="btnAnon" class="btn primary big" data-i18n="login.anon">▶ 直接開始</button>
+        <button id="btnGoogle" class="btn ghost" data-i18n="login.google">使用 Google 登入（跨裝置同步）</button>
+        <p class="tiny muted" data-i18n="login.note">「直接開始」資料存在這台裝置。照護者用 Google 登入，設定與圖卡換裝置也會跟著走。</p>
+        <p id="loginErr" class="tiny err"></p>
       </div>
-    </div>
+    </section>
   </div>
 
   <!-- 主畫面 -->
@@ -78,6 +83,8 @@
     <!-- 主要導覽：手機是固定在底部的大圖示列（拇指搆得到），寬螢幕（≥960px）變成左側欄。
          標籤放在內層 span 上（data-i18n 會整個換掉元素的文字，放在按鈕上會把圖示洗掉）。 -->
     <nav class="tabs">
+      <!-- 桌機「書脊」最上面的品牌。手機版這塊收起來（品牌在頂端列）。 -->
+      <div class="nav-brand" aria-hidden="true"><span class="brand-mark"></span><span class="nav-brand-name">VoiceWeaver</span></div>
       <button class="tab active" data-tab="home"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h4.5v-6h4v6h4.5V9"/></svg></span><span class="tab-lbl" data-i18n="nav.home">首頁</span></button>
       <button class="tab" data-tab="compose"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H12l-5 4v-4H4.5A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8 10.8h.01M12 10.8h.01M16 10.8h.01" stroke-width="2.8"/></svg></span><span class="tab-lbl" data-i18n="nav.compose">重組</span></button>
       <button class="tab" data-tab="rehab"><span class="tab-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span class="tab-lbl" data-i18n="nav.rehab">復健</span></button>
@@ -90,13 +97,26 @@
       <!-- 首頁主控台：問候＋一鍵求救在最上面，中間是設計書的六張功能卡當大入口，
            下面是我的最愛與最近說過的話。長輩打開就知道「可以做什麼、從哪裡開始」。 -->
       <section id="tab-home" class="panel">
+        <!-- 問候＋「織布機」：右邊示範這個產品在做的事——三個碎詞被一條絲線串起來，織成一句話。
+             這是整個 App 唯一的招牌動畫，只播一次；減少動態時直接顯示織好的樣子。
+             文字跟介面語言走（loom.* 鍵），讀屏略過（只是示範，不是內容）。 -->
         <div class="card hero-card">
           <div class="hero-text">
+            <p class="hero-eyebrow">VoiceWeaver</p>
             <h2 id="homeGreet" class="hero-greet" data-i18n="home.afternoon">午安</h2>
             <p class="hero-sub" data-i18n="home.sub">今天想說什麼？慢慢來，我們一起把話拾起來。</p>
+            <button type="button" class="btn hero-cta" data-go="compose" data-i18n="home.cta">✨ 開始說話</button>
           </div>
-          <button type="button" class="btn hero-cta" data-go="compose" data-i18n="home.cta">✨ 開始說話</button>
-          <svg class="hero-thread" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-10 96 C 70 40, 140 120, 220 70 S 340 20, 410 52"/></svg>
+          <figure class="loom" aria-hidden="true">
+            <figcaption class="loom-cap" data-i18n="loom.cap">碎詞 → 一句話</figcaption>
+            <div class="loom-words">
+              <span class="loom-w" data-i18n="loom.w1">水</span>
+              <span class="loom-w" data-i18n="loom.w2">休息</span>
+              <span class="loom-w" data-i18n="loom.w3">現在</span>
+            </div>
+            <svg class="loom-thread" viewBox="0 0 300 60" preserveAspectRatio="none"><path pathLength="1" d="M-4 44 C 30 20, 60 30, 80 34 S 130 56, 160 52 S 230 18, 270 26 S 300 40, 306 36"/></svg>
+            <p class="loom-out" data-i18n="loom.out">我想先喝點水，然後休息一下。</p>
+          </figure>
         </div>
         <!-- 一鍵發聲：講不出話又急的時候，不該還要先組句。放在首頁最上面。 -->
         <div class="card sos-card">
@@ -730,7 +750,7 @@
 
   <!-- 你的 Firebase 設定（複製 config.example.js 為 config.js 並填入）。沒有 config.js 時為純本機模式。 -->
   <script>window.__FIREBASE_CONFIG__ = null;</script>
-  <script src="config.js?v=1.6.2" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
-  <script type="module" src="js/app.js?v=1.6.2"></script>
+  <script src="config.js?v=1.7.0" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
+  <script type="module" src="js/app.js?v=1.7.0"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // 跟 i18n-sml.js / i18n-admin.js 同一個做法：另開一支、直接把鍵併進同一個 STRINGS 物件，
 // t()、data-i18n、applyI18n 全部照舊運作。i18n.js 很大、也有其他工作同時在改，
 // 分開放可以避免互相覆蓋。app.js 在第一次 applyI18n 之前匯入這支。
-import { STRINGS } from "./i18n.js?v=1.6.2";
+import { STRINGS } from "./i18n.js?v=1.7.0";
 
 Object.assign(STRINGS, {
   "nav.home": { "zh-TW":"首頁", "en":"Home", "ja":"ホーム", "ko":"홈" },
@@ -81,4 +81,11 @@ Object.assign(STRINGS, {
                 "ja":"本人が確認してから話す", "ko":"본인이 확인해야 말해요" },
   "login.p3": { "zh-TW":"圖卡、語音復健與危機守護", "en":"Symbol cards, speech rehab and a crisis safety net",
                 "ja":"シンボルカード・発話リハビリ・危機時の見守り", "ko":"기호 카드, 발화 재활, 위기 안전망" },
+  // ── 1.7 首頁「織布機」示範：三個碎詞織成一句話（只是示範，讀屏略過）──
+  "loom.cap": { "zh-TW":"碎詞 → 一句話", "en":"Fragments → one sentence", "ja":"かけら → ひとつの文", "ko":"조각 → 한 문장" },
+  "loom.w1": { "zh-TW":"水", "en":"water", "ja":"水", "ko":"물" },
+  "loom.w2": { "zh-TW":"休息", "en":"rest", "ja":"休む", "ko":"쉬다" },
+  "loom.w3": { "zh-TW":"現在", "en":"now", "ja":"いま", "ko":"지금" },
+  "loom.out": { "zh-TW":"我想先喝點水，然後休息一下。", "en":"I'd like some water, then a short rest.",
+                "ja":"お水を飲んで、少し休みたいです。", "ko":"지금 물 좀 마시고 잠깐 쉬고 싶어요." },
 });
