@@ -225,6 +225,25 @@ flowchart LR
 | **簡轉繁校正** | 部分雲端模型即使提示詞要求繁體，偶爾仍會吐出簡體字；用 OpenCC 字元＋詞組雙層對照校正（round-trip 驗證過，不會誤改本來就正確的繁體字） |
 | **四語介面** | 繁中／English／日本語／한국어，介面語言＝朗讀語言＝辨識語言，在「設定 → 偏好 → 語言」一鍵切換 |
 
+## ✨ 晶透風格（預設外觀，1.7.0）
+
+Apple 極簡工藝＋可調整的 Liquid Glass，為長輩、聽損與不熟國語的使用者設計：大面積留白、1px 髮絲線、高對比大圖示，
+不用長句子說明，用圖示、點擊光圈與按壓回彈告訴使用者「有按到」。
+
+- **兩套版面，不是同一套硬縮放**
+  - **版本 A · App 完整功能版**（手機，基準 ASUS ROG Phone 5s 20.4:9）：浮起來的玻璃導覽膠囊、2 欄大磚功能跳板，
+    `dvh`＋`clamp()`＋Safe Area，360～600px 寬、細長或一般比例都不破版。
+  - **版本 B · 網頁精簡版**（16:9 桌面＋RWD）：浮動玻璃側邊欄、首頁 Bento Grid（「句子重組」佔 2×2，雲端同步是整列狀態條）。
+  - `preview.html`：把兩個版本並排放進 ROG Phone 5s 與 16:9 桌面的高擬真外框，同時預覽。
+- **外觀設定（設定 › 偏好）**：淺色／深色／跟隨系統；材質三段「液態玻璃／霧面玻璃／不透明」（不透明＝Apple「降低透明度」）；
+  透明度與模糊度 0～100% 即時滑桿。高對比模式與系統的「降低透明度」永遠優先。
+- **色彩**：全部 `oklch()`，在 Display-P3 螢幕上提高彩度；淺色 `#FFFFFF / #F5F5F7`、深色 OLED `#000000 / #1C1C1E`。
+- **動態**：按鈕、膠囊、跳板卡、表格列都用 CSS `linear()` 取樣的物理彈簧；Hover 微放大＋跟著指標的高光，按下 `scale(.95)` 回彈；
+  分頁膠囊共享元素滑動；列表交錯進場。系統開了「減少動態」就全部換成淡入。
+- **給其他程式（比賽演示）讀的外觀狀態**：`<html data-style data-theme data-material>`、`--g-alpha`、`--g-blur`、
+  `vw:appearance` 事件與 `window.VoiceWeaverAppearance.{get,set,subscribe}`（見 `js/appearance.js` 檔頭）。
+  原本的四種風格（經典、可愛、動漫、簡約）仍在「視覺風格」選單裡。
+
 ## 🧓 三段防呆介面
 
 入口：**「設定 → 🧑‍⚕️ 使用模式（依嚴重程度）」**。
@@ -488,10 +507,13 @@ match /grants/{uid} {
 ```text
 index.html              主介面（重組、復健、報表、圖卡、歷史、設定六個分頁 + 求救／鎖定彈窗）
 style.css               深/淺色主題、響應式樣式、四種視覺風格
+css/glass.css           晶透風格（預設）：Liquid Glass 材質、App／網頁兩套版面、彈簧動效
+preview.html            裝置預覽：ROG Phone 5s（版本 A）＋16:9 桌面（版本 B）並排
 css/admin.css           開發者控制中心的樣式（只有管理員會載入）
 config.example.js    →  另存 config.js 填入 Firebase 設定
 s2t_map.txt / s2t_phrases.txt   簡轉繁字元／詞組對照表（zhconv.js 用）
 js/
+├── appearance.js       外觀：材質三段＋透明度／模糊度、指標高光、外觀狀態廣播（給演示系統）
 ├── app.js              主邏輯（分頁、重組、AAC、最愛、多語朗讀、雲端曲庫清單渲染、防呆模式切換）
 ├── i18n.js             四語介面字串（繁中／英／日／韓）與產品名
 ├── migrate.js          更名搬遷：舊 localStorage 鍵（voiceweaver_web、vw_*）→ sml_*，最早執行

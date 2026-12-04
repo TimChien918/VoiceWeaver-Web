@@ -3,9 +3,25 @@
 // 跟 i18n-sml.js / i18n-admin.js 同一個做法：另開一支、直接把鍵併進同一個 STRINGS 物件，
 // t()、data-i18n、applyI18n 全部照舊運作。i18n.js 很大、也有其他工作同時在改，
 // 分開放可以避免互相覆蓋。app.js 在第一次 applyI18n 之前匯入這支。
-import { STRINGS } from "./i18n.js?v=1.6.2";
+import { STRINGS } from "./i18n.js?v=1.7.0";
 
 Object.assign(STRINGS, {
+  // ── 晶透風格與外觀設定（js/appearance.js）──
+  "style.glass": { "zh-TW":"晶透（預設）", "en":"Glass (default)", "ja":"グラス（既定）", "ko":"글래스 (기본)" },
+  "blurb.glass": { "zh-TW":"白與黑的極簡留白 · 可調整的玻璃材質，深淺色跟隨設定",
+                   "en":"Minimal white & black · adjustable glass, follows light/dark",
+                   "ja":"白と黒のミニマル · 調整できるガラス素材、明暗は設定に追従",
+                   "ko":"미니멀한 흰색·검정 · 조절 가능한 유리 재질, 밝기는 설정 따름" },
+  "ap.material": { "zh-TW":"材質", "en":"Material", "ja":"素材", "ko":"재질" },
+  "ap.liquid": { "zh-TW":"液態玻璃", "en":"Liquid glass", "ja":"リキッドガラス", "ko":"리퀴드 글래스" },
+  "ap.frost":  { "zh-TW":"霧面玻璃", "en":"Frosted", "ja":"すりガラス", "ko":"반투명" },
+  "ap.flat":   { "zh-TW":"不透明", "en":"Solid", "ja":"不透明", "ko":"불투명" },
+  "ap.transp": { "zh-TW":"透明度", "en":"Transparency", "ja":"透明度", "ko":"투명도" },
+  "ap.blur":   { "zh-TW":"模糊度", "en":"Blur", "ja":"ぼかし", "ko":"흐림" },
+  "ap.hint": { "zh-TW":"看不清楚時選「霧面玻璃」或「不透明」，就像 iPhone 的「降低透明度」。",
+               "en":"Hard to read? Choose Frosted or Solid — like “Reduce Transparency” on iPhone.",
+               "ja":"見えにくいときは「すりガラス」か「不透明」に。iPhone の「透明度を下げる」と同じです。",
+               "ko":"잘 안 보이면 ‘반투명’이나 ‘불투명’을 고르세요. iPhone의 ‘투명도 줄이기’와 같아요." },
   "nav.home": { "zh-TW":"首頁", "en":"Home", "ja":"ホーム", "ko":"홈" },
 
   // ── 首頁主控台 ──

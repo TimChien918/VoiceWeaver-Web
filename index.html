@@ -10,13 +10,15 @@
 <!-- 這一版是哪一版。由 tools/stamp-version.py 跟著 ?v= 一起更新。
      沒有這個東西的話，「網頁到底有沒有更新」誰都答不出來——只能猜快取、猜部署，
      而每猜一次就是使用者再白試一次。畫面右下角會顯示它，錯誤訊息也會帶著它。 -->
-<meta name="app-version" content="1.6.2" />
+<meta name="app-version" content="1.7.0" />
 <!-- 品牌字體 Noto Sans TC（依字元切片下載，只抓畫面用到的字）。連不到時 style.css 的字體堆疊
      會退回各平台系統中文字，日文、韓文介面另有各自的後備。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&amp;display=swap" />
-<link rel="stylesheet" href="style.css?v=1.6.2" />
+<link rel="stylesheet" href="style.css?v=1.7.0" />
+<!-- 晶透風格（預設）：Apple 極簡＋可調 Liquid Glass。只在 html[data-style="glass"] 時生效。 -->
+<link rel="stylesheet" href="css/glass.css?v=1.7.0" />
 </head>
 <body>
   <!-- 登入閘＝品牌開場。深綠底上漂著幾個「碎詞」，一條暖黃絲線穿過畫面：
@@ -506,16 +508,39 @@
         </div>
         <div class="card" data-setkey="prefs">
           <h3 data-i18n="set.prefs">偏好</h3>
-          <label class="lbl" data-i18n="set.theme">介面主題</label>
-          <select id="s_theme"><option value="auto" data-i18n="theme.auto">跟隨系統</option><option value="light" data-i18n="theme.light">淺色</option><option value="dark" data-i18n="theme.dark">深色</option></select>
+          <!-- 外觀（js/appearance.js）：深淺色、晶透風格的材質三段＋透明度／模糊度滑桿。
+               比賽演示系統會直接操作這幾個控制項（s_themeSeg、s_material、s_glassTransp、s_glassBlur），
+               改 id 前先跟演示那邊對好。 -->
+          <label id="lbl_theme" class="lbl" data-i18n="set.theme">介面主題</label>
+          <div id="s_themeSeg" class="ap-seg" role="radiogroup" aria-labelledby="lbl_theme">
+            <button type="button" role="radio" data-theme-opt="auto"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg><span data-i18n="theme.auto">跟隨系統</span></button>
+            <button type="button" role="radio" data-theme-opt="light"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span data-i18n="theme.light">淺色</span></button>
+            <button type="button" role="radio" data-theme-opt="dark"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 1 1 9.8 4a6.5 6.5 0 0 0 10.2 10.2z"/></svg><span data-i18n="theme.dark">深色</span></button>
+          </div>
+          <select id="s_theme" class="ap-native" aria-hidden="true" tabindex="-1"><option value="auto" data-i18n="theme.auto">跟隨系統</option><option value="light" data-i18n="theme.light">淺色</option><option value="dark" data-i18n="theme.dark">深色</option></select>
           <label class="lbl" data-i18n="set.style">視覺風格</label>
           <select id="s_style">
+            <option value="glass" data-i18n="style.glass">晶透風</option>
             <option value="tech" data-i18n="style.tech">科技風</option>
             <option value="cute" data-i18n="style.cute">可愛風</option>
             <option value="anime" data-i18n="style.anime">動漫風</option>
             <option value="minimal" data-i18n="style.minimal">簡約風</option>
           </select>
           <p id="styleBlurb" class="tiny muted" style="margin:4px 0 0"></p>
+          <div class="ap-glass-only">
+            <label id="lbl_material" class="lbl" data-i18n="ap.material">材質</label>
+            <div id="s_material" class="ap-seg" role="radiogroup" aria-labelledby="lbl_material">
+              <button type="button" role="radio" data-material="liquid"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c3.6 4.3 6 7.6 6 10.6a6 6 0 0 1-12 0c0-3 2.4-6.3 6-10.6z"/><path d="M9.2 14.4a3 3 0 0 0 2.6 2.7"/></svg><span data-i18n="ap.liquid">液態玻璃</span></button>
+              <button type="button" role="radio" data-material="frost"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8 9.5h8M8 14.5h5"/></svg><span data-i18n="ap.frost">霧面玻璃</span></button>
+              <button type="button" role="radio" data-material="flat"><svg class="ico ap-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="currentColor"/></svg><span data-i18n="ap.flat">不透明</span></button>
+            </div>
+            <div class="ap-preview" aria-hidden="true"><div class="ap-preview-glass">Aa 你好</div></div>
+            <div class="ap-row"><label class="lbl" for="s_glassTransp" data-i18n="ap.transp">透明度</label><span id="glassTranspVal" class="ap-val"></span></div>
+            <input id="s_glassTransp" type="range" min="0" max="100" step="1" />
+            <div class="ap-row"><label class="lbl" for="s_glassBlur" data-i18n="ap.blur">模糊度</label><span id="glassBlurVal" class="ap-val"></span></div>
+            <input id="s_glassBlur" type="range" min="0" max="100" step="1" />
+            <p class="tiny muted ap-hint" data-i18n="ap.hint">看不清楚時選「霧面玻璃」或「不透明」，就像 iPhone 的「降低透明度」。</p>
+          </div>
           <label class="row"><input id="s_head" type="checkbox" />
             <span><span data-i18n="set.headControl">鼻子頭控</span>
             <br><span class="tiny muted" data-i18n="set.headControlDesc">前鏡頭追鼻尖，轉頭移動游標，停在按鈕上約一秒自動點擊。</span></span></label>
@@ -730,7 +755,7 @@
 
   <!-- 你的 Firebase 設定（複製 config.example.js 為 config.js 並填入）。沒有 config.js 時為純本機模式。 -->
   <script>window.__FIREBASE_CONFIG__ = null;</script>
-  <script src="config.js?v=1.6.2" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
-  <script type="module" src="js/app.js?v=1.6.2"></script>
+  <script src="config.js?v=1.7.0" onerror="console.warn('沒有 config.js → 純本機模式（不雲端同步）')"></script>
+  <script type="module" src="js/app.js?v=1.7.0"></script>
 </body>
 </html>

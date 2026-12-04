@@ -1,0 +1,489 @@
+/* ═══════════════════════════════════════════════════════════════
+   VoiceWeaver — 「晶透」風格（Apple 極簡工藝 × 可調 Liquid Glass）
+   ─────────────────────────────────────────────────────────────
+   只在 html[data-style="glass"] 時生效；其他風格（科技／可愛／動漫／簡約）完全不受影響。
+   這是預設風格，所有選擇器都掛在 [data-style="glass"] 底下，關掉它就回到原本的樣子。
+
+   三個開關，全部由 js/appearance.js 依「設定 › 偏好」寫到 <html> 上：
+     data-theme      light / dark（沒有＝跟隨系統）
+     data-material   liquid（極致液態玻璃）/ frost（高對比霧面玻璃）/ flat（完全不透明純色）
+     --g-alpha       玻璃面板的不透明度 0–1（設定頁「透明度」滑桿的反向）
+     --g-blur        背景模糊半徑 px（設定頁「模糊度」滑桿）
+   比賽演示系統（web-embed）讀的也是這幾個屬性，所以設定頁一改、演示畫面就同步。
+
+   色彩：先寫 sRGB 後備，再用 oklch() 覆寫；在 Display-P3 螢幕上（color-gamut: p3）
+   主色與暖金再推高一點彩度——一般螢幕看起來一樣，P3 螢幕更通透。
+   無障礙：高對比模式、降低透明度（prefers-reduced-transparency）、減少動態都優先於本風格。
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 彈簧曲線：用 CSS linear() 預先取樣好的物理彈簧（stiffness/damping），
+   不用 JS 每幀計算。snappy＝按壓回彈（≈0.5s）、soft＝面板與膠囊滑動（≈0.7s，回彈 5%）。
+   長輩看得到「有彈一下」，但不會晃動。 ── */
+html[data-style="glass"]{
+  --spring-snappy: linear(0, 0.041, 0.129, 0.253, 0.378, 0.511, 0.625, 0.726, 0.817, 0.886, 0.943, 0.982, 1.009, 1.028, 1.038, 1.043, 1.043, 1.04, 1.035, 1.03, 1.024, 1.019, 1.014, 1.01, 1.007, 1.004, 1.002, 1, 0.999, 0.998, 0.998, 0.999, 1);
+  --spring-soft: linear(0, 0.039, 0.126, 0.241, 0.374, 0.5, 0.618, 0.723, 0.817, 0.889, 0.945, 0.987, 1.018, 1.037, 1.047, 1.051, 1.051, 1.047, 1.042, 1.036, 1.029, 1.022, 1.017, 1.012, 1.007, 1.004, 1.002, 1, 0.998, 0.997, 0.998, 0.999, 1);
+  --t-snappy: 500ms; --t-soft: 700ms;
+  --ease-spring: var(--spring-soft);
+
+  /* 玻璃參數（appearance.js 會覆寫；這裡是 JS 還沒跑之前的預設＝極致液態玻璃） */
+  --g-alpha: .62; --g-blur: 28px; --g-sat: 1.8;
+
+  /* 字體：系統字優先（蘋果裝置用 SF / 蘋方），其他平台退回 Noto Sans TC */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC",
+    "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic",
+    system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /* ── 淺色：純白／淺灰（#FFFFFF / #F5F5F7）── sRGB 後備 */
+  color-scheme: light;
+  --bg:#f5f5f7; --card:#ffffff; --fg:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7;
+  --hair: rgb(0 0 0 / .08);
+  --accent:#1f8a6a; --accent-ink:#176a52; --on-accent:#fff; --accent2:#248a3d; --danger:#d70015;
+  --warn:#c45f00; --gold:#e8a530; --pick-bg:#ffd76a; --pick-fg:#3b2a06; --ring:#0071e3;
+  --calm:#4f98ad;
+  --g-edge: rgb(255 255 255 / .7); --g-rim-hi: rgb(255 255 255 / .95);
+  --g-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 40px -12px rgb(30 40 70 / .16);
+  --blob-1:#bfe8d6; --blob-2:#ffe2b0; --blob-3:#c9defa;
+  --shadow-rgb: 30 40 70; --shadow-k: .8;
+  --hero-a:#1f8a6a; --hero-b:#0d4f3d;
+}
+@supports (color: oklch(0 0 0)){
+  html[data-style="glass"]{
+    --bg: oklch(97.02% 0.0018 286.4); --card: oklch(100% 0 0); --fg: oklch(21.78% 0.0029 286);
+    --muted: oklch(52.6% 0.0094 286); --line: oklch(86.95% 0.0073 286);
+    --accent: oklch(56% 0.115 165); --accent-ink: oklch(47% 0.1 165); --accent2: oklch(55% 0.15 145);
+    --danger: oklch(55% 0.22 25); --warn: oklch(60% 0.16 55); --gold: oklch(78% 0.15 75);
+    --pick-bg: oklch(88% 0.13 88); --pick-fg: oklch(30% 0.06 75); --ring: oklch(55% 0.2 255);
+    --blob-1: oklch(90% 0.06 165); --blob-2: oklch(92% 0.07 80); --blob-3: oklch(89% 0.05 255);
+  }
+}
+@media (color-gamut: p3){
+  @supports (color: color(display-p3 0 0 0)){
+    html[data-style="glass"]{
+      --accent: oklch(56% 0.14 165); --accent2: oklch(57% 0.19 145); --gold: oklch(79% 0.17 75);
+      --danger: oklch(56% 0.25 25); --ring: oklch(56% 0.23 255);
+    }
+  }
+}
+
+/* ── 深色：OLED 純黑／深空灰（#000000 / #1C1C1E）── */
+html[data-style="glass"][data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#000000; --card:#1c1c1e; --fg:#f5f5f7; --muted:#a1a1a6; --line:#38383a;
+  --hair: rgb(255 255 255 / .09);
+  --accent:#2fb38a; --accent-ink:#6fd8b4; --on-accent:#00140d; --accent2:#30d158; --danger:#ff453a;
+  --warn:#ff9f0a; --gold:#ffc65c; --pick-bg:#ffd76a; --pick-fg:#2e2104; --ring:#0a84ff;
+  --g-edge: rgb(255 255 255 / .12); --g-rim-hi: rgb(255 255 255 / .28);
+  --g-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 24px 60px -16px rgb(0 0 0 / .8);
+  --blob-1:#0b4a38; --blob-2:#5a3a0c; --blob-3:#0b2f6a;
+  --shadow-rgb: 0 0 0; --shadow-k: 2.4;
+  --hero-a:#14684f; --hero-b:#04251b;
+}
+@media (prefers-color-scheme: dark){
+  html[data-style="glass"]:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#000000; --card:#1c1c1e; --fg:#f5f5f7; --muted:#a1a1a6; --line:#38383a;
+    --hair: rgb(255 255 255 / .09);
+    --accent:#2fb38a; --accent-ink:#6fd8b4; --on-accent:#00140d; --accent2:#30d158; --danger:#ff453a;
+    --warn:#ff9f0a; --gold:#ffc65c; --pick-bg:#ffd76a; --pick-fg:#2e2104; --ring:#0a84ff;
+    --g-edge: rgb(255 255 255 / .12); --g-rim-hi: rgb(255 255 255 / .28);
+    --g-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 24px 60px -16px rgb(0 0 0 / .8);
+    --blob-1:#0b4a38; --blob-2:#5a3a0c; --blob-3:#0b2f6a;
+    --shadow-rgb: 0 0 0; --shadow-k: 2.4;
+    --hero-a:#14684f; --hero-b:#04251b;
+  }
+}
+@supports (color: oklch(0 0 0)){
+  html[data-style="glass"][data-theme="dark"]{
+    --accent: oklch(68% 0.13 165); --accent-ink: oklch(82% 0.11 165); --accent2: oklch(76% 0.2 145);
+    --danger: oklch(67% 0.21 27); --gold: oklch(84% 0.13 78); --ring: oklch(64% 0.19 255);
+  }
+  @media (prefers-color-scheme: dark){
+    html[data-style="glass"]:not([data-theme="light"]){
+      --accent: oklch(68% 0.13 165); --accent-ink: oklch(82% 0.11 165); --accent2: oklch(76% 0.2 145);
+      --danger: oklch(67% 0.21 27); --gold: oklch(84% 0.13 78); --ring: oklch(64% 0.19 255);
+    }
+  }
+}
+
+/* ── 材質：三段 ──
+   liquid：半透明＋重模糊＋高光邊（Liquid Glass）
+   frost ：較不透明、髮絲邊加深、不做彩色折射——文字對比最好的玻璃（給視力退化者）
+   flat  ：完全不透明純色（等同 Apple「降低透明度」），沒有模糊、沒有背景色塊 */
+html[data-style="glass"]{
+  --surf: color-mix(in oklab, var(--card) calc(var(--g-alpha) * 100%), transparent);
+  --surf-strong: color-mix(in oklab, var(--card) calc(min(1, var(--g-alpha) + .2) * 100%), transparent);
+  --g-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  --g-border: 1px solid var(--g-edge);
+  --g-inset: inset 0 1px 0 var(--g-rim-hi), inset 0 0 0 .5px var(--g-edge);
+  --sheen: linear-gradient(165deg, rgb(255 255 255 / .38) 0%, rgb(255 255 255 / 0) 42%);
+  --blob-op: 1;
+  --surface-2: color-mix(in oklab, var(--fg) 5%, var(--surf-strong));
+  --tint: color-mix(in oklab, var(--fg) 5%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  --accent-glow: color-mix(in oklab, var(--accent) 26%, transparent);
+}
+html[data-style="glass"][data-theme="dark"]{ --sheen: linear-gradient(165deg, rgb(255 255 255 / .1) 0%, rgb(255 255 255 / 0) 40%); }
+@media (prefers-color-scheme: dark){
+  html[data-style="glass"]:not([data-theme="light"]){ --sheen: linear-gradient(165deg, rgb(255 255 255 / .1) 0%, rgb(255 255 255 / 0) 40%); }
+}
+html[data-style="glass"][data-material="frost"]{
+  --g-sat: 1.15; --sheen: none;
+  --g-border: 1px solid color-mix(in oklab, var(--fg) 16%, transparent);
+  --g-inset: inset 0 0 0 .5px color-mix(in oklab, var(--fg) 10%, transparent);
+  --blob-op: .55;
+}
+html[data-style="glass"][data-material="flat"]{
+  --surf: var(--card); --surf-strong: var(--card); --g-filter: none; --sheen: none;
+  --g-border: 1px solid var(--line); --g-inset: none; --g-shadow: none; --blob-op: 0;
+}
+
+/* 高對比與「降低透明度」永遠勝過玻璃 */
+html[data-style="glass"][data-contrast="high"]{
+  --surf:#000 !important; --surf-strong:#000 !important; --g-filter:none !important; --sheen:none !important;
+  --g-border:2px solid #fff !important; --g-inset:none !important; --g-shadow:none !important; --blob-op:0 !important; }
+@media (prefers-reduced-transparency: reduce){
+  html[data-style="glass"]{ --surf: var(--card); --surf-strong: var(--card); --g-filter: none; --sheen: none; --blob-op: 0;
+    --g-border: 1px solid var(--line); }
+}
+
+/* ═══════════════ 背景：玻璃後面要有東西可以「透」 ═══════════════
+   三團很淡的色光（品牌綠、暖金、天藍）固定在視窗上，面板捲過去時折射出來。 */
+html[data-style="glass"] body{ background:var(--bg); background-image:none; font-feature-settings:"palt" 0; letter-spacing:-.005em; }
+html[data-style="glass"] body::before{ content:""; position:fixed; inset:-10vmax; z-index:-1; pointer-events:none;
+  opacity:var(--blob-op); transition:opacity .6s ease;
+  background:
+    radial-gradient(42vmax 34vmax at 12% 14%, color-mix(in oklab, var(--blob-1) 80%, transparent), transparent 70%),
+    radial-gradient(40vmax 34vmax at 92% 58%, color-mix(in oklab, var(--blob-2) 70%, transparent), transparent 70%),
+    radial-gradient(46vmax 36vmax at 40% 108%, color-mix(in oklab, var(--blob-3) 70%, transparent), transparent 70%); }
+
+/* ═══════════════ 共用玻璃面 ═══════════════ */
+html[data-style="glass"] :is(.card, .modal-card, .kiosk-pin-box, .scan-bar, .login-card){
+  background-color:var(--surf); background-image:var(--sheen);
+  -webkit-backdrop-filter:var(--g-filter); backdrop-filter:var(--g-filter);
+  border:var(--g-border); box-shadow:var(--g-inset), var(--g-shadow);
+  transition:background-color .5s ease, border-color .5s ease, box-shadow .5s ease, backdrop-filter .5s ease, -webkit-backdrop-filter .5s ease; }
+html[data-style="glass"] .card{ border-radius:28px; padding:22px; }
+html[data-style="glass"] .card h3{ font-weight:700; letter-spacing:-.01em; font-size:1.15rem; }
+html[data-style="glass"] .lbl{ font-weight:600; letter-spacing:0; }
+html[data-style="glass"] h1, html[data-style="glass"] h2{ letter-spacing:-.02em; }
+
+/* 頁首：大標、去掉手繪絲線，用一條 1px 髮絲線分隔（Apple 的做法） */
+html[data-style="glass"] .page-head h2{ font-size:clamp(1.9rem, 7vw, 2.6rem); font-weight:700; letter-spacing:-.025em; padding-bottom:0; }
+html[data-style="glass"] .page-head h2::after{ display:none; }
+html[data-style="glass"] .page-head p{ font-size:1.05rem; }
+
+/* ═══════════════ 頂端列與導覽 ═══════════════ */
+html[data-style="glass"] .topbar{
+  background:color-mix(in oklab, var(--bg) calc(var(--g-alpha) * 90%), transparent);
+  -webkit-backdrop-filter:var(--g-filter); backdrop-filter:var(--g-filter);
+  border-bottom:1px solid var(--hair);
+  padding-top:env(safe-area-inset-top); height:calc(var(--topbar-h) + env(safe-area-inset-top)); }
+html[data-style="glass"][data-material="flat"] .topbar{ background:var(--bg); }
+html[data-style="glass"] .title{ font-weight:700; letter-spacing:-.01em; }
+html[data-style="glass"] .tab-icon:hover{ background:var(--tint); }
+html[data-style="glass"] .chip.sos-chip{ box-shadow:0 6px 18px -6px color-mix(in oklab, var(--danger) 70%, transparent); }
+
+/* 底部導覽＝浮起來的玻璃膠囊（版本 A：App 手機版）。
+   放在離邊 12px、避開 Safe Area 的位置；作用中那一格的膠囊用彈簧滑過去（共享元素滑動）。 */
+html[data-style="glass"] nav.tabs{
+  left:max(12px, env(safe-area-inset-left)); right:max(12px, env(safe-area-inset-right));
+  bottom:max(12px, env(safe-area-inset-bottom)); padding:6px; border-radius:30px;
+  background:var(--surf-strong); background-image:var(--sheen);
+  -webkit-backdrop-filter:var(--g-filter); backdrop-filter:var(--g-filter);
+  border:var(--g-border); box-shadow:var(--g-inset), 0 18px 50px -14px rgb(var(--shadow-rgb) / calc(.35 * var(--shadow-k))); }
+html[data-style="glass"] .tabs .tab{ border-radius:24px; min-height:58px; font-weight:600; }
+html[data-style="glass"] .tabs .tab .tab-ico{ height:32px; }
+html[data-style="glass"] .tab-ink{
+  background:color-mix(in oklab, var(--accent) 16%, var(--surf-strong));
+  box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent);
+  transition:transform var(--t-soft) var(--spring-soft), width var(--t-soft) var(--spring-soft),
+             height var(--t-soft) var(--spring-soft), opacity .2s ease; }
+html[data-style="glass"] .tabs .tab.active{ color:var(--accent-ink); }
+html[data-style="glass"] .tabs.has-ink .tab.active .tab-ico{ color:var(--accent-ink); }
+html[data-style="glass"] .tabs:not(.has-ink) .tab.active .tab-ico{ background:var(--accent-soft); color:var(--accent-ink); }
+html[data-style="glass"] .tab-icon.active{ background:var(--accent-soft); color:var(--accent-ink); }
+
+/* ═══════════════ 按鈕、膠囊：彈簧按壓＋跟著指標走的高光 ═══════════════ */
+html[data-style="glass"] .btn{ border-radius:999px; font-weight:600; min-height:52px;
+  transition:transform var(--t-snappy) var(--spring-snappy), box-shadow .25s ease, background-color .25s ease,
+             border-color .25s ease, filter .25s ease, opacity .25s ease; }
+html[data-style="glass"] .btn.primary{ background:var(--accent); background-image:none; color:var(--on-accent);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .22), 0 8px 22px -10px color-mix(in oklab, var(--accent) 80%, transparent); }
+html[data-style="glass"] .btn.ghost{ background:var(--tint); border:1px solid var(--hair); color:var(--fg); }
+html[data-style="glass"] .btn.danger{ border-width:1px; }
+html[data-style="glass"] .chip:not(.sos-chip):not(.campaign-chip):not(.on){ border:1px solid var(--hair); background:var(--surf-strong); font-weight:500; }
+html[data-style="glass"] .chip{
+  transition:transform var(--t-snappy) var(--spring-snappy), background-color .25s ease, border-color .25s ease, color .25s ease; }
+html[data-style="glass"] .chips .chip.on{ background:var(--accent); border-color:transparent; }
+
+/* 共用的「可按」元件：Hover 微放大＋高光掃過；按下 scale(.95)，放開彈回。
+   按下時用很短的 ease-out（立刻有感），放開時才走彈簧——這是 emilkowalski 的做法。 */
+html[data-style="glass"] :is(.btn, .chip, .feat, .acard, .recent-item, .setrow, .sevmode, .hitem, .alt-opt, .stat, .tab-icon){
+  position:relative; isolation:isolate; }
+html[data-style="glass"] :is(.btn:not(.is-busy), .chip, .feat, .acard, .recent-item, .setrow, .sevmode, .stat, .tab-icon)::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:2;
+  background:radial-gradient(140px circle at var(--mx, 50%) var(--my, -20%), rgb(255 255 255 / .45), transparent 70%);
+  opacity:0; transition:opacity .3s ease; }
+html[data-style="glass"][data-theme="dark"] :is(.btn:not(.is-busy), .chip, .feat, .acard, .recent-item, .setrow, .sevmode, .stat, .tab-icon)::after{
+  background:radial-gradient(140px circle at var(--mx, 50%) var(--my, -20%), rgb(255 255 255 / .14), transparent 70%); }
+@media (hover:hover){
+  html[data-style="glass"] :is(.btn:not(.is-busy), .chip, .feat, .acard, .recent-item, .setrow, .sevmode, .stat, .tab-icon):hover::after{ opacity:1; }
+  html[data-style="glass"] :is(.btn, .chip):hover:not(:disabled){ transform:scale(1.03); }
+  html[data-style="glass"] :is(.feat, .acard, .stat):hover{ transform:translateY(-2px) scale(1.015); }
+  html[data-style="glass"] .recent-item:hover, html[data-style="glass"] .hitem:hover{ background:var(--tint); }
+}
+html[data-style="glass"] :is(.btn, .chip, .acard, .feat, .recent-item, .sevmode, .alt-opt, .tab, .tab-icon, .setback, .stat):active:not(:disabled){
+  transform:scale(.95); transition:transform 90ms cubic-bezier(.2,0,0,1); }
+html[data-style="glass"] .setrow:active{ transform:scale(.98); transition:transform 90ms cubic-bezier(.2,0,0,1); }
+html[data-style="glass"] :is(.feat, .acard, .recent-item, .setrow, .sevmode, .alt-opt, .stat, .hitem){
+  transition:transform var(--t-snappy) var(--spring-snappy), background-color .25s ease, border-color .25s ease, box-shadow .3s ease; }
+
+/* ═══════════════ 首頁：問候＋求救＋功能跳板（Bento） ═══════════════ */
+html[data-style="glass"] .hero-card{ border-radius:32px; border:0; padding:28px 24px 24px;
+  background:
+    radial-gradient(120% 90% at 100% 110%, color-mix(in oklab, var(--gold) 38%, transparent), transparent 60%),
+    radial-gradient(90% 80% at -10% -20%, rgb(255 255 255 / .18), transparent 60%),
+    linear-gradient(150deg, var(--hero-a), var(--hero-b));
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .25), 0 24px 60px -24px color-mix(in oklab, var(--hero-b) 90%, transparent); }
+html[data-style="glass"] .hero-greet{ font-weight:700; letter-spacing:-.025em; font-size:clamp(2rem, 8.4vw, 2.8rem); }
+html[data-style="glass"] .hero-thread path{ opacity:.45; }
+/* 主要入口的「呼吸光圈」：慢、柔，提示從這裡開始（不懂國語也看得出該按哪顆） */
+html[data-style="glass"] .hero-cta{ font-weight:700; min-height:60px; align-self:flex-start; padding:0 30px;
+  background:rgb(255 255 255 / .94); color:var(--hero-b);
+  box-shadow:0 0 0 0 rgb(255 255 255 / .55), 0 10px 26px -10px rgb(0 0 0 / .45);
+  animation:g-pulse-ring 2.8s cubic-bezier(.4,0,.2,1) 1.2s infinite; }
+html[data-style="glass"][data-theme="dark"] .hero-cta{ background:rgb(255 255 255 / .92); color:#04251b; }
+
+html[data-style="glass"] .sos-card{ background-color:color-mix(in oklab, var(--danger) 6%, var(--surf)); }
+html[data-style="glass"] .sos-btn{ border-radius:20px; }
+
+html[data-style="glass"] .feat-card{ padding:22px; }
+html[data-style="glass"] .feat-grid{ gap:12px; }
+html[data-style="glass"] .feat{ border-radius:24px; border:1px solid var(--hair); min-height:140px; padding:18px 16px;
+  background:color-mix(in oklab, var(--fc) 7%, var(--surf-strong)); }
+html[data-style="glass"] .feat-ico{ width:56px; height:56px; border-radius:18px; color:#fff;
+  background:linear-gradient(160deg, color-mix(in oklab, var(--fc) 78%, #fff), var(--fc));
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .35), 0 8px 18px -8px color-mix(in oklab, var(--fc) 80%, transparent); }
+html[data-style="glass"] .feat-ico .ico{ width:30px; height:30px; stroke-width:2.2; }
+html[data-style="glass"] .feat-t{ font-weight:700; font-size:1.1rem; letter-spacing:-.01em; }
+@supports (color: oklch(0 0 0)){
+  html[data-style="glass"] .feat-compose{ --fc: oklch(56% 0.13 165); }
+  html[data-style="glass"] .feat-rehab{ --fc: oklch(58% 0.12 220); }
+  html[data-style="glass"] .feat-aac{ --fc: oklch(70% 0.15 70); }
+  html[data-style="glass"] .feat-report{ --fc: oklch(60% 0.16 35); }
+  html[data-style="glass"] .feat-tts{ --fc: oklch(56% 0.16 295); }
+  html[data-style="glass"] .feat-sync{ --fc: oklch(58% 0.15 250); }
+}
+
+html[data-style="glass"] .recent-item{ background:var(--tint); border-radius:18px; font-weight:500; }
+html[data-style="glass"] .ri-play{ background:var(--accent); color:var(--on-accent); }
+
+/* 列表交錯進場（歷史、圖卡、候選句、設定索引）：每一列晚 40ms，最多疊到第 12 列 */
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat){ animation:g-rise .55s var(--spring-soft) backwards; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(2){ animation-delay:40ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(3){ animation-delay:80ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(4){ animation-delay:120ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(5){ animation-delay:160ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(6){ animation-delay:200ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(7){ animation-delay:240ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(8){ animation-delay:280ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(9){ animation-delay:320ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(10){ animation-delay:360ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(11){ animation-delay:400ms; }
+html[data-style="glass"] :is(.hitem, .acard, .setrow, .recent-item, .feat):nth-child(n+12){ animation-delay:440ms; }
+
+/* ═══════════════ 輸入、選單、滑桿、勾選 ═══════════════ */
+html[data-style="glass"] :is(textarea, input:not([type=range]):not([type=checkbox]):not([type=file]), select){
+  background:var(--surface-2); border:1px solid var(--hair); border-radius:16px; }
+html[data-style="glass"] :is(textarea, input, select):focus{ border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-glow); background:var(--surf-strong); }
+html[data-style="glass"] input[type=checkbox]{ accent-color:var(--accent); }
+
+/* 滑桿：iOS 式粗軌道＋白色大圓鈕（長輩好抓），拖動時圓鈕彈性放大 */
+html[data-style="glass"] input[type=range]{ -webkit-appearance:none; appearance:none; height:36px; background:transparent; cursor:pointer;
+  --pct: 50%; }
+html[data-style="glass"] input[type=range]::-webkit-slider-runnable-track{ height:8px; border-radius:99px;
+  background:linear-gradient(90deg, var(--accent) 0 var(--pct), color-mix(in oklab, var(--fg) 14%, transparent) var(--pct) 100%); }
+html[data-style="glass"] input[type=range]::-moz-range-track{ height:8px; border-radius:99px; background:color-mix(in oklab, var(--fg) 14%, transparent); }
+html[data-style="glass"] input[type=range]::-moz-range-progress{ height:8px; border-radius:99px; background:var(--accent); }
+html[data-style="glass"] input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:28px; height:28px; margin-top:-10px; border-radius:50%;
+  background:#fff; border:0; box-shadow:0 0 0 .5px rgb(0 0 0 / .08), 0 3px 8px rgb(0 0 0 / .2);
+  transition:transform var(--t-snappy) var(--spring-snappy); }
+html[data-style="glass"] input[type=range]::-moz-range-thumb{ width:28px; height:28px; border-radius:50%; background:#fff; border:0;
+  box-shadow:0 0 0 .5px rgb(0 0 0 / .08), 0 3px 8px rgb(0 0 0 / .2); transition:transform var(--t-snappy) var(--spring-snappy); }
+html[data-style="glass"] input[type=range]:active::-webkit-slider-thumb{ transform:scale(1.18); transition-duration:120ms; }
+html[data-style="glass"] input[type=range]:active::-moz-range-thumb{ transform:scale(1.18); }
+html[data-style="glass"] input[type=range]:disabled{ opacity:.4; cursor:not-allowed; }
+
+/* ═══════════════ 設定：外觀區（材質三段＋兩條滑桿＋深淺色） ═══════════════ */
+.ap-seg{ position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px; padding:4px;
+  border-radius:20px; background:color-mix(in oklab, var(--fg) 7%, transparent); margin:2px 0 4px; }
+.ap-seg button{ position:relative; z-index:1; border:0; background:transparent; color:var(--muted); font:inherit; cursor:pointer;
+  min-height:64px; padding:8px 6px; border-radius:16px; font-weight:600; font-size:.92rem; line-height:1.25;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  transition:color .25s ease, transform var(--t-snappy, .4s) var(--spring-snappy, ease); }
+.ap-seg button:active{ transform:scale(.95); transition-duration:90ms; }
+.ap-seg button[aria-checked="true"]{ color:var(--fg); }
+.ap-seg button .ap-ico{ width:26px; height:26px; }
+.ap-seg .ap-pill{ position:absolute; z-index:0; top:4px; bottom:4px; left:0; width:0; border-radius:16px;
+  background:var(--card); box-shadow:0 1px 2px rgb(0 0 0 / .1), 0 4px 12px rgb(0 0 0 / .08);
+  transition:transform var(--t-soft, .5s) var(--spring-soft, ease), width var(--t-soft, .5s) var(--spring-soft, ease); }
+.ap-seg.no-anim .ap-pill{ transition:none; }
+.ap-preview{ position:relative; height:92px; margin:12px 0 4px; border-radius:20px; overflow:hidden;
+  background:
+    radial-gradient(60% 120% at 15% 30%, var(--blob-1, #bfe8d6), transparent 70%),
+    radial-gradient(60% 120% at 85% 70%, var(--blob-2, #ffe2b0), transparent 70%),
+    radial-gradient(50% 100% at 50% 100%, var(--blob-3, #c9defa), transparent 70%), var(--bg); }
+.ap-preview::before, .ap-preview::after{ content:""; position:absolute; border-radius:50%; }
+.ap-preview::before{ width:64px; height:64px; left:16%; top:14px; background:var(--accent); }
+.ap-preview::after{ width:44px; height:44px; right:20%; top:30px; background:var(--gold); }
+.ap-preview-glass{ position:absolute; inset:18px 28px; z-index:1; border-radius:16px; display:flex; align-items:center; justify-content:center;
+  font-weight:700; color:var(--fg); background:var(--surf, var(--card)); background-image:var(--sheen, none);
+  -webkit-backdrop-filter:var(--g-filter, none); backdrop-filter:var(--g-filter, none);
+  border:var(--g-border, 1px solid var(--line)); box-shadow:var(--g-inset, none); }
+.ap-row{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.ap-row .lbl{ margin-bottom:0; }
+.ap-val{ font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent-ink); min-width:3.2em; text-align:right; }
+.ap-hint{ margin:4px 0 0; }
+html:not([data-style="glass"]) .ap-glass-only{ display:none; }
+
+/* ═══════════════ 對話框＝彈簧浮起；右側滑入抽屜（桌機設定子頁） ═══════════════ */
+html[data-style="glass"] .modal{ background:rgb(0 0 0 / .32); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+html[data-style="glass"] .modal-card{ border-radius:32px; background-color:var(--surf-strong);
+  transition:transform var(--t-soft) var(--spring-soft), opacity .3s ease; }
+html[data-style="glass"] .toast{ background:color-mix(in oklab, var(--fg) 88%, transparent); color:var(--bg);
+  -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+  transition:opacity .35s ease, transform var(--t-soft) var(--spring-soft), visibility 0s; }
+
+/* ═══════════════ 圖卡、資料列、統計 ═══════════════ */
+html[data-style="glass"] .acard{ border-radius:20px; border-width:1px; background:var(--surf-strong); box-shadow:var(--g-inset), 0 1px 2px rgb(0 0 0 / .05); }
+html[data-style="glass"] .combo{ border-radius:20px; border-width:1.5px; background:color-mix(in oklab, var(--gold) 9%, var(--surf)); }
+html[data-style="glass"] .stat{ border-radius:20px; border:1px solid var(--hair); background:var(--surf-strong); }
+html[data-style="glass"] .stat-val{ font-weight:700; letter-spacing:-.02em; }
+html[data-style="glass"] .hitem{ border-bottom:1px solid var(--hair); border-radius:14px; padding:14px 10px; }
+html[data-style="glass"] .setrow{ border-radius:16px; border-bottom-color:var(--hair); }
+html[data-style="glass"] .setrow-ico{ border-radius:12px; }
+html[data-style="glass"] .stepper li:not(.is-current):not(.is-done) i{ background:var(--surf-strong); }
+html[data-style="glass"] .stepper li i{ border-width:1.5px; }
+html[data-style="glass"] .stepper li::before{ height:2px; }
+html[data-style="glass"] .sevmode{ border-width:1px; border-color:var(--hair); border-radius:20px; }
+html[data-style="glass"] .sevmode.on{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+html[data-style="glass"] .alt-opt{ border-radius:18px; }
+
+/* 點擊光圈（ui.js 的 .tap-ripple 加上一圈外擴的環），給聽不到點擊聲的人一個看得見的「有按到」 */
+html[data-style="glass"] .tap-ripple{ background:radial-gradient(circle, color-mix(in oklab, var(--accent) 30%, transparent) 0 50%, transparent 68%);
+  box-shadow:0 0 0 2px color-mix(in oklab, var(--accent) 45%, transparent); }
+
+/* ═══════════════ 登入頁 ═══════════════ */
+html[data-style="glass"] .login{ background:
+    radial-gradient(60vmax 50vmax at 100% 110%, color-mix(in oklab, var(--gold) 34%, transparent), transparent 62%),
+    radial-gradient(50vmax 40vmax at -10% -10%, rgb(255 255 255 / .14), transparent 60%),
+    linear-gradient(160deg, var(--hero-a), var(--hero-b)); }
+html[data-style="glass"] .login-card{ border-radius:32px; color:var(--fg); }
+html[data-style="glass"] .login-motto{ font-weight:700; letter-spacing:-.02em; }
+html[data-style="glass"] .ld-word{ -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+
+/* ═══════════════════════════════════════════════════════════════
+   版本 A：App 完整功能版（手機，基準＝ASUS ROG Phone 5s，20.4:9，412×908 CSS px）
+   ─ 細長螢幕：上下各留給頂端列與浮動導覽膠囊，內容區高度用 dvh；
+   ─ 字級與間距用 clamp() 依寬度縮放，360px～600px 都不破版；
+   ─ 左右與底部都避開 Safe Area（瀏海、圓角、手勢列）。
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 959px){
+  html[data-style="glass"]{ --topbar-h: clamp(56px, 7.2dvh, 68px); }
+  html[data-style="glass"] main{
+    padding:clamp(14px, 2.2dvh, 22px) max(clamp(12px, 4vw, 20px), env(safe-area-inset-right))
+            calc(108px + env(safe-area-inset-bottom)) max(clamp(12px, 4vw, 20px), env(safe-area-inset-left));
+    max-width:640px; }
+  html[data-style="glass"] .panel{ gap:clamp(12px, 1.8dvh, 18px); }
+  html[data-style="glass"] .card{ padding:clamp(16px, 4.6vw, 22px); border-radius:clamp(22px, 6.6vw, 28px); }
+  /* 首頁跳板：2 欄大磚，第一張（句子重組）橫跨整列＝最常用的入口最大 */
+  html[data-style="glass"] .feat-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  html[data-style="glass"] .feat-compose{ grid-column:1 / -1; display:grid; grid-template-columns:auto 1fr; column-gap:16px; row-gap:2px;
+    align-items:center; align-content:center; min-height:104px; }
+  html[data-style="glass"] .feat-compose .feat-ico{ margin:0; grid-row:span 2; }
+  html[data-style="glass"] .feat-compose .feat-t{ align-self:end; }
+  html[data-style="glass"] .feat-compose .feat-d{ align-self:start; }
+  html[data-style="glass"] .feat-compose .feat-t{ font-size:1.2rem; }
+  html[data-style="glass"] .feat{ min-height:clamp(120px, 17dvh, 156px); }
+  html[data-style="glass"] .toast{ bottom:calc(100px + env(safe-area-inset-bottom)); }
+  html[data-style="glass"] .scan-bar{ bottom:calc(100px + env(safe-area-inset-bottom)); border-radius:24px; }
+}
+/* 20.4:9 這種很細長的螢幕（高寬比 ≥ 2.1）：多出來的高度給問候卡與跳板，不留空白 */
+@media (max-width: 959px) and (min-aspect-ratio: 1/3) and (max-aspect-ratio: 9/19){
+  html[data-style="glass"] .hero-card{ padding-top:clamp(28px, 4dvh, 40px); padding-bottom:clamp(22px, 3dvh, 32px); }
+  html[data-style="glass"] .feat{ min-height:clamp(132px, 16dvh, 170px); }
+}
+@media (max-width: 460px){
+  html[data-style="glass"] .tabs .tab{ font-size:clamp(.72rem, 3.2vw, .86rem); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   版本 B：網頁精簡版（16:9 桌面寬螢幕）
+   ─ 浮起來的玻璃側邊欄（與內容分離、圓角 28px），頂端列融入背景；
+   ─ 首頁改成 Bento Grid：問候卡＋求救一列，六個功能是 4 欄磚格，「句子重組」佔 2×2。
+   ═══════════════════════════════════════════════════════════════ */
+@media (min-width: 960px){
+  html[data-style="glass"] .topbar{ background:transparent; border-bottom:0; -webkit-backdrop-filter:none; backdrop-filter:none; padding:0 32px; }
+  html[data-style="glass"] nav.tabs{
+    top:calc(var(--topbar-h) + 4px); left:auto; right:auto; bottom:auto;
+    height:calc(100dvh - var(--topbar-h) - 20px); margin:0 0 16px 16px; padding:16px 12px;
+    border-radius:28px; background:var(--surf); background-image:var(--sheen);
+    -webkit-backdrop-filter:var(--g-filter); backdrop-filter:var(--g-filter);
+    border:var(--g-border); box-shadow:var(--g-inset), var(--g-shadow); }
+  html[data-style="glass"] .tabs .tab{ min-height:54px; border-radius:18px; font-size:1.02rem; }
+  html[data-style="glass"] .tabs .tab:hover:not(.active){ background:var(--tint); }
+  html[data-style="glass"] .tabs .tab.active{ color:var(--accent-ink); }
+  html[data-style="glass"] .tab-ink{ border-radius:18px; }
+  html[data-style="glass"] .nav-foot{ border-top:1px solid var(--hair); }
+  html[data-style="glass"] main{ max-width:1180px; padding:20px 36px 48px; }
+  html[data-style="glass"] .toast{ bottom:32px; }
+
+  /* 首頁 Bento */
+  html[data-style="glass"] #tab-home:not(.hidden){ grid-template-columns:repeat(12, minmax(0,1fr)); gap:18px; }
+  html[data-style="glass"] #tab-home > .hero-card{ grid-column:span 8; min-height:260px; display:flex; flex-direction:column; justify-content:space-between; }
+  html[data-style="glass"] #tab-home > .sos-card{ grid-column:span 4; }
+  html[data-style="glass"] #tab-home > .feat-card, html[data-style="glass"] #tab-home > #favCard,
+  html[data-style="glass"] #tab-home > .recent-card{ grid-column:1 / -1; }
+  html[data-style="glass"] .feat-card{ background:transparent; background-image:none; border:0; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none; padding:4px 0 0; }
+  html[data-style="glass"] .feat-card > h3{ font-size:.82rem; font-weight:600; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:0 4px 12px; }
+  html[data-style="glass"] .feat-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); grid-auto-rows:minmax(150px, auto); gap:16px; }
+  html[data-style="glass"] .feat{ background:var(--surf); background-image:var(--sheen);
+    -webkit-backdrop-filter:var(--g-filter); backdrop-filter:var(--g-filter);
+    border:var(--g-border); box-shadow:var(--g-inset), var(--g-shadow); border-radius:28px; padding:22px; }
+  html[data-style="glass"] .feat-compose{ grid-column:span 2; grid-row:span 2; justify-content:flex-end;
+    background:
+      radial-gradient(80% 70% at 100% 0%, color-mix(in oklab, var(--fc) 22%, transparent), transparent 70%),
+      var(--surf); }
+  html[data-style="glass"] .feat-compose .feat-ico{ width:76px; height:76px; border-radius:24px; margin-bottom:auto; }
+  html[data-style="glass"] .feat-compose .feat-ico .ico{ width:40px; height:40px; }
+  html[data-style="glass"] .feat-compose .feat-t{ font-size:1.7rem; letter-spacing:-.02em; }
+  html[data-style="glass"] .feat-compose .feat-d{ font-size:1rem; }
+  /* 第六張（雲端同步）是狀態型的入口：整列細長條，Bento 才不會缺一角 */
+  html[data-style="glass"] .feat-sync{ grid-column:1 / -1; min-height:0; display:grid; grid-template-columns:auto auto 1fr;
+    align-items:center; column-gap:16px; padding:16px 22px; }
+  html[data-style="glass"] .feat-sync .feat-ico{ margin:0; width:48px; height:48px; border-radius:16px; }
+  html[data-style="glass"] .card{ padding:26px 28px; }
+}
+@media (min-width: 1280px){
+  html[data-style="glass"] main{ padding:24px 48px 56px; }
+}
+
+/* ═══════════════ keyframes ═══════════════ */
+@keyframes g-rise{ from{ opacity:0; transform:translateY(10px) scale(.985); } }
+@keyframes g-pulse-ring{
+  0%{ box-shadow:0 0 0 0 rgb(255 255 255 / .5), 0 10px 26px -10px rgb(0 0 0 / .45); }
+  70%,100%{ box-shadow:0 0 0 16px rgb(255 255 255 / 0), 0 10px 26px -10px rgb(0 0 0 / .45); } }
+
+/* 減少動態：彈簧換成淡入、光圈停掉、不放大 */
+@media (prefers-reduced-motion: reduce){
+  @keyframes g-rise{ from{ opacity:0; } }
+  html[data-style="glass"] .hero-cta{ animation:none; }
+  html[data-style="glass"] :is(.btn, .chip, .feat, .acard, .stat):hover{ transform:none !important; }
+  html[data-style="glass"] :is(.btn, .chip, .acard, .feat, .recent-item, .sevmode, .alt-opt, .tab, .tab-icon, .setback, .stat, .setrow):active{ transform:none !important; }
+  html[data-style="glass"] .tab-ink, .ap-seg .ap-pill{ transition:opacity .2s ease; }
+}
+
+/* 原生的主題下拉選單保留給程式與舊流程用（app.js 仍綁 change），畫面上改用分段控制 */
+select.ap-native{ display:none; }
