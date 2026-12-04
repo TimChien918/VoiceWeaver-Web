@@ -13,7 +13,7 @@ const B3D_AT = 12, B3D_LEN = 8;
 
 export default class OpeningScene {
   static id = 'opening';
-  static dur = 20;
+  static dur = 21.2;
   constructor({ portrait, b3d = '', fps = 60 }) {
     this.portrait = portrait; this.b3d = b3d; this.fps = fps;
     const W = (this.W = portrait ? 1080 : 1920), H = (this.H = portrait ? 2448 : 1080);

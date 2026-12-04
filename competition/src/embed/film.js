@@ -6,8 +6,8 @@ import { DUR as DEMO_DUR, soundEvents as demoSounds } from './timeline.js';
 export const FPS = 60;
 // [kind, id | demo range, seconds]. Durations of scenes must match each scene's static dur.
 export const SHOTS = [
-  { scene: 'opening', dur: 20 },
-  { demo: [0, 19] },
+  { scene: 'opening', dur: 21.2 }, // 12–20 Blender flight, 20–21.2 landed hold
+  { demo: [1.2, 19] },        // enter after the stage's own fade-in, so the landed 3D display matches 1:1
   { scene: 'context', dur: 28 },
   { scene: 'gaze', dur: 26 },
   { demo: [19, 33] },
