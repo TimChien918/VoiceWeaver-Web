@@ -46,31 +46,18 @@ export class Figure {
 }
 
 // Who does what, when — derived from the shared timeline.
-// Only the figure nearest the screen on each side ever points (0 on the left, 2 on the right), so an arm never
-// crosses a neighbour's head. The outer figures (1, 3) nod along and wave with the arm away from the group.
-// view: 'web' | 'app' → string keys;  'both' → { web, app } keys (the shared cast of the 混剪 view).
-const sideOf = (who) => (who < 2 ? 0 : 2);
+// Two people at real-world scale, one each side of the display. Every tap/drag is offered to both; at render
+// time only the person on the target's side of the screen points (see Cast.update), the other nods along.
 export function actionsFor(i, view) {
   const acts = [];
-  const inner = i === 0 || i === 2;
   const keyOf = (tp) => (view === 'both' ? { web: tp.web, app: tp.app } : tp[view]);
   for (const tp of TAPS) {
-    if (sideOf(tp.who) !== (inner ? i : i - 1)) continue;
     if (view !== 'both' && !tp[view]) continue;
-    if (inner) {
-      acts.push({ type: 'point', a: tp.t - 1.5, b: tp.t + 0.5, key: keyOf(tp) });
-      acts.push({ type: 'nod', at: tp.t + 0.35, amp: 7 });
-    } else acts.push({ type: 'nod', at: tp.t + 0.5, amp: 5 }, { type: 'lean', a: tp.t - 1.2, b: tp.t + 0.6 });
+    acts.push({ type: 'point', a: tp.t - 1.5, b: tp.t + 0.5, key: keyOf(tp) });
+    acts.push({ type: 'nod', at: tp.t + 0.35, amp: 6 });
   }
-  for (const d of DRAGS) {
-    if (sideOf(d.who) !== (inner ? i : i - 1)) continue;
-    const key = view === 'both' ? { web: d.key, app: d.key } : d.key;
-    if (inner) acts.push({ type: 'point', a: d.t0 - 0.9, b: d.t1 + 0.3, key });
-    else acts.push({ type: 'lean', a: d.t0 - 0.9, b: d.t1 + 0.3 });
-  }
-  // Hello / goodbye: the inner pair waves toward the audience; the outer pair (near the frame edge) nods, so no hand leaves the frame.
-  if (inner) acts.push({ type: 'wave', a: 0.4 + i * 0.18, b: 4.4 }, { type: 'wave', a: 66.3 + i * 0.15, b: 70.6 });
-  else acts.push({ type: 'nod', at: 1.2 + i * 0.1, amp: 9 }, { type: 'lean', a: 0.6, b: 4.2 }, { type: 'nod', at: 67.2 + i * 0.1, amp: 9 }, { type: 'lean', a: 66.4, b: 70.4 });
+  for (const d of DRAGS) acts.push({ type: 'point', a: d.t0 - 0.9, b: d.t1 + 0.3, key: view === 'both' ? { web: d.key, app: d.key } : d.key });
+  acts.push({ type: 'wave', a: 0.4 + i * 0.25, b: 4.4 }, { type: 'wave', a: 66.3 + i * 0.2, b: 70.6 });
   acts.push({ type: 'nod', at: 62.95 + i * 0.08, amp: 11 });
   return acts;
 }
@@ -78,7 +65,19 @@ export function actionsFor(i, view) {
 const angleTo = (dx, dy) => (Math.atan2(-dx, dy) * 180) / Math.PI;
 
 // Compute a pose. `shoulderWorld()` gives the front shoulder in world coords; `target(key)` a point.
-export function solvePose(t, i, acts, shoulderWorld, target, mirror) {
+// Two-link arm: hand on the ray shoulder→target at distance R (elbow kept low, like a presenter's open-hand gesture).
+function armIK(phi, R) {
+  const U = UPPER, F = FORE;
+  R = Math.max(Math.abs(U - F) + 1, Math.min(U + F - 0.5, R));
+  const th = Math.acos(clamp((R * R - U * U - F * F) / (2 * U * F), -1, 1)) * 180 / Math.PI;
+  const al = Math.atan2(F * Math.sin(th * Math.PI / 180), U + F * Math.cos(th * Math.PI / 180)) * 180 / Math.PI;
+  const elbowY = (a) => Math.cos(a * Math.PI / 180);           // y of the elbow (down = +)
+  return elbowY(phi - al) >= elbowY(phi + al) ? { a: phi - al, b: th } : { a: phi + al, b: -th };
+}
+
+// ik (optional): { s, edgeX } — the hand stops just past the display's edge instead of sweeping across the
+// picture, so the arm indicates the target without covering the interface.
+export function solvePose(t, i, acts, shoulderWorld, target, mirror, ik) {
   const ph = i * 1.7;
   const idleA = -9 + 2.5 * Math.sin(t * 1.1 + ph), idleB = 8;
   let a = idleA, b = idleB, lean = 0, head = 1.5 * Math.sin(t * 0.7 + ph);
@@ -100,7 +99,7 @@ export function solvePose(t, i, acts, shoulderWorld, target, mirror) {
     if (k > 0) { lean += k * -3; head += k * -4; }
   }
   // Points (blend consecutive targets by weight)
-  let wsum = 0, ang = 0;
+  let wsum = 0, ang = 0, bsum = 0;
   for (const p of acts) {
     if (p.type !== 'point') continue;
     const k = win(t, p.a, p.b, { response: 0.75 });
@@ -109,13 +108,21 @@ export function solvePose(t, i, acts, shoulderWorld, target, mirror) {
     if (!tg) continue;
     const sh = shoulderWorld();
     let dx = tg.x - sh.x, dy = tg.y - sh.y;
-    if (mirror) dx = -dx;
-    ang += k * angleTo(dx, dy); wsum += k;
+    let pb = 4, pa;
+    if (ik) {
+      const d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d;
+      const toEdge = Math.abs(ux) > 0.05 ? (ik.edgeX - sh.x) / ux : d;       // distance along the ray to the display edge
+      const R = (Math.min(d, Math.max(0, toEdge) + 6 * ik.s)) / ik.s;          // rig units
+      const sol = armIK(angleTo(mirror ? -dx : dx, dy), R);
+      pa = sol.a; pb = sol.b;
+    } else pa = angleTo(mirror ? -dx : dx, dy);
+    ang += k * pa; bsum += k * pb; wsum += k;
   }
   if (wsum > 0) {
     const k = clamp(wsum);
-    const pa = ang / wsum;
-    a += k * (pa - a); b += k * (4 - b); lean += k * -4.5; head += k * -6;
+    const pa = ang / wsum, pb = bsum / wsum;
+    a += k * (pa - a); b += k * (pb - b); lean += k * -4.5; head += k * -6;
   }
   // Nods
   for (const n of acts) {

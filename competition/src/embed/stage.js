@@ -120,38 +120,32 @@ class Chapter {
 }
 
 // ───────── Silhouette cast ─────────
-// Always exactly four figures — two each side of whatever screen is on stage. Their size, spacing and floor
-// are derived from the device's on-stage box, so the same four people re-space and re-scale smoothly when
-// the picture cuts between the desktop display and the phone close-up (no second cast, no doubling).
-export function castLayout(dev) {
-  // dev: { l, r, h } — the device's left/right edges and its height in view px
-  const s = clamp(dev.h / 812, 0.74, 0.9);
-  const gap = 64 + 40 * s;          // inner figure ↔ device edge
-  const step = 196 * s;             // inner ↔ outer: wider than an arm's reach, so limbs never overlap
-  return {
-    s, floor: 1046,
-    slots: [
-      { x: dev.l - gap, mirror: false }, { x: dev.l - gap - step, mirror: false },
-      { x: dev.r + gap, mirror: true }, { x: dev.r + gap + step, mirror: true },
-    ],
-  };
-}
+// Real-world proportions: a 55" presentation display (≈122 × 69 cm) next to adults (≈170 cm). The shot is a
+// medium shot — people cropped mid-thigh, heads well above the screen — so the screen stays readable while
+// the people are clearly taller than the device. Exactly two people for the whole film (one each side).
+// Phone close-ups are insert shots: the camera pushes in on the device and the people are out of frame.
 const lerp = (a, b, k) => a + (b - a) * k;
-export function mixLayout(A, B, k) {
-  return { s: lerp(A.s, B.s, k), floor: lerp(A.floor, B.floor, k), slots: A.slots.map((sl, i) => ({ x: lerp(sl.x, B.slots[i].x, k), mirror: sl.mirror })) };
+const PX_PER_CM = 540 / 69;                 // the display's screen is 540 px for 69 cm
+const RIG_PER_CM = 514 / 170;               // rig units (head top → sole) per cm of a 170 cm adult
+export function castLayout(dev) {
+  const s = PX_PER_CM / RIG_PER_CM;         // ≈ 2.59
+  const screenBottomCm = 92;                // display bottom edge above the floor
+  const floor = dev.bottom + screenBottomCm * PX_PER_CM;
+  const gap = 150 + 44 * s;                 // body centre ↔ display edge
+  return { s, floor, edges: [dev.l, dev.r], slots: [{ x: dev.l - gap, mirror: false }, { x: dev.r + gap, mirror: true }] };
 }
 
 class Cast {
   constructor(view) {
-    this.figs = [0, 1, 2, 3].map((i) => {
-      const fig = new Figure(i >= 2, 1);
+    this.figs = [0, 1].map((i) => {
+      const fig = new Figure(i === 1, 1);
       css(fig.el, 'left', '0px'); css(fig.el, 'top', '0px'); css(fig.el, 'transform-origin', '0 0');
       return { fig, acts: actionsFor(i, view) };
     });
     this.el = h('div', { class: 'cast' }, ...this.figs.map((x) => x.fig.el));
   }
-  // target(key) → {x, y} in view px
-  update(t, layout, target, cw = castWeight(t, opts.cast)) {
+  // target(key) → {x, y} in view px. mid = the display's centre line: each person only points at their half.
+  update(t, layout, target, cw = castWeight(t, opts.cast), mid = 960) {
     css(this.el, 'visibility', cw < 0.003 ? 'hidden' : 'inherit');
     if (cw < 0.003) return;
     const { s, floor, slots } = layout;
@@ -160,11 +154,11 @@ class Cast {
       const hip = { x: sl.x, y: floor - 232 * s };
       const so = shoulderOffset(sl.mirror, s);
       const sh = { x: hip.x + so.x, y: hip.y + so.y };
-      x.fig.pose(solvePose(t, i, x.acts, () => sh, target, sl.mirror));
-      // gentle entrance: each one rises in turn; walks off-floor (fades + sinks) for full-screen segments
+      const mine = (key) => { const p = target(key); return p && (p.x < mid) === (i === 0) ? p : null; };
+      x.fig.pose(solvePose(t, i, x.acts, () => sh, mine, sl.mirror, layout.edges ? { s, edgeX: layout.edges[i] } : null));
       const e = cw * cw * springStep(t - 0.15 - i * 0.14, { response: 1.0 }) * (1 - smooth((t - 70.7 - i * 0.05) / 0.9));
       css(x.fig.el, 'opacity', String(f(e)));
-      css(x.fig.el, 'transform', `translate(${f(sl.x - 170 * s, 2)}px, ${f(floor - 532 * s + (1 - e) * 34, 2)}px) scale(${f(s, 4)})`);
+      css(x.fig.el, 'transform', `translate(${f(sl.x - 170 * s, 2)}px, ${f(floor - 532 * s + (1 - e) * 40, 2)}px) scale(${f(s, 4)})`);
     });
   }
 }
@@ -172,16 +166,17 @@ class Cast {
 // ───────── 16:9 stage: web lite on a display ─────────
 // In 無人物 segments the display grows to fill the whole frame (full-bleed UI); with people it settles back
 // to the framed display so there is room for them to stand and point.
-const DISPLAY = { l: 368, t: 52, w: 1184, h: 700, pad: 12, sw: 1160, sh: 652.5 };
+const DISPLAY = { l: 470, t: 230, w: 980, h: 560, pad: 10, sw: 960, sh: 540 };
 export class StageView {
   constructor({ cast = true } = {}) {
     this.W = 1920; this.H = 1080;
     this.web = new WebScene();
     this.screen = h('div', { class: 'st-screen' }, this.web.el);
-    this.display = h('div', { class: 'st-display' }, this.screen, h('div', { class: 'st-chin' }));
+    this.pole = h('div', { class: 'st-chin' });
+    this.display = h('div', { class: 'st-display' }, this.screen, this.pole);
     this.brand = h('div', { class: 'st-brand', html: icon('logo', 34) + '<span>VoiceWeaver</span><em>語織者</em>' });
     this.chap = new Chapter('big');
-    this.layout = castLayout({ l: DISPLAY.l, r: DISPLAY.l + DISPLAY.w, h: DISPLAY.h });
+    this.layout = castLayout({ l: DISPLAY.l, r: DISPLAY.l + DISPLAY.w, bottom: DISPLAY.t + DISPLAY.h });
     this.cast = cast ? new Cast('web') : null;
     this.touch = new Touch('web', 1);
     this.floor = h('div', { class: 'st-floor' });
@@ -200,11 +195,12 @@ export class StageView {
     const ent = (1 - e) * (1 - u);
     css(this.display, 'opacity', String(f(Math.max(e, u))));
     css(this.display, 'transform', `translate(${f(tx, 2)}px, ${f(ty + ent * 24, 2)}px) scale(${f(sc * (0.975 + 0.025 * Math.max(e, u)), 5)})`);
-    css(this.display, 'border-radius', `${f(36 * (1 - u), 2)}px`);
-    css(this.screen, 'border-radius', `${f(26 * (1 - u), 2)}px`);
+    css(this.display, 'border-radius', `${f(22 * (1 - u), 2)}px`);
+    css(this.screen, 'border-radius', `${f(13 * (1 - u), 2)}px`);
+    css(this.pole, 'opacity', String(f(1 - u)));
     const chrome = e * (1 - u);
     css(this.brand, 'opacity', String(f(chrome)));
-    css(this.floor, 'opacity', String(f(1 - u)));
+    css(this.floor, 'opacity', '0');
     this.chap.update(t, chrome);
     this.cast?.update(t, this.layout, this.target);
     this.touch.update(t, this.locate);
@@ -241,8 +237,7 @@ export class CloseupView {
     css(this.dev.el, 'left', `${f(960 - bw / 2, 2)}px`);
     css(this.dev.el, 'top', `${f((1080 - bh) / 2, 2)}px`);
     this.chap = new Chapter('pill');
-    this.layout = castLayout({ l: 960 - bw / 2, r: 960 + bw / 2, h: bh });
-    this.cast = cast ? new Cast('app') : null;
+    this.cast = null; // insert shot: no people at phone scale
     this.touch = new Touch('app', 0.9);
     this.el = h('div', { class: 'view closeup' }, h('div', { class: 'cu-amb' }, h('i'), h('i')), h('div', { class: 'st-floor' }), this.dev.el, this.chap.el, ...(this.cast ? [this.cast.el] : []), this.touch.el);
   }
@@ -251,7 +246,6 @@ export class CloseupView {
   render(t, s) {
     this.app.update(s);
     this.chap.update(t, 1);
-    this.cast?.update(t, this.layout, this.target);
     this.touch.update(t, this.locate);
   }
 }
@@ -328,14 +322,9 @@ export class MixView {
       css(this.cu.el, 'opacity', String(f(w, 4)));
       css(this.cu.el, 'transform', `scale(${f(1.035 - 0.035 * w, 4)})`);
     }
-    const k = easeInOut(w);
-    const layout = mixLayout(this.stage.layout, this.cu.layout, k);
-    const target = (key) => {
-      const a = w < 0.999 ? this.stage.target(key) : null, b = w > 0.001 ? this.cu.target(key) : null;
-      if (a && b) return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) };
-      return a || b;
-    };
-    this.cast.update(t, layout, target, cw);
+    const target = (key) => (w < 0.5 ? this.stage.target(key) : null);
+    // people leave the frame while the camera is pushed in on the phone, and return with the wide shot
+    this.cast.update(t, this.stage.layout, target, cw * (1 - easeInOut(w)));
   }
 }
 

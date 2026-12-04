@@ -21,7 +21,8 @@ export const CHAPTERS = [
 export const chapterAt = (t) => CHAPTERS.findIndex((c) => t >= c.t0 && t < c.t1);
 
 // Phone close-ups cut into the 16:9 master: AAC speak button, Settings (glass sliders + dark), report row expand.
-export const CLOSEUPS = [[11.0, 15.8], [37.2, 46.9], [60.2, 65.0]];
+// Phone close-ups are insert shots (camera pushed in on the device) — the people are out of frame there.
+export const CLOSEUPS = [[11.0, 15.8], [40.0, 43.4], [60.2, 65.0]];
 
 // 有人介紹段落 / 無人純畫面段落 — silhouettes only in these ranges (others stay clean for live-action mixing).
 export const CAST_SEGMENTS = [
