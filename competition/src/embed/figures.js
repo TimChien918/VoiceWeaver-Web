@@ -1,0 +1,106 @@
+// Four faceless jointed silhouettes (no features, motion only). Fill follows --sil: black in light, white in dark.
+import { h, css, f } from './dom.js';
+import { TAPS, DRAGS } from './timeline.js';
+import { springStep, clamp, win } from './spring.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const S = (tag, attrs = {}, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.append(...kids); return el; };
+
+// Rig units: hips at (0,0), y down. Head top ≈ -272, feet ≈ +232.
+const SHOULDER = { x: 33, y: -160 }, UPPER = 90, FORE = 84;
+
+export class Figure {
+  constructor(mirror = false, scale = 1) {
+    this.mirror = mirror; this.scale = scale;
+    const limb = { stroke: 'currentColor', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' };
+    // Lanky Conan-style silhouette: big round head, thin neck, narrow sloped shoulders, tapered limbs.
+    const leg = (sx) => S('g', {},
+      S('path', { ...limb, 'stroke-width': 30, d: `M${sx * 15} 0 L${sx * 18} 112` }),
+      S('path', { ...limb, 'stroke-width': 23, d: `M${sx * 18} 112 L${sx * 20} 220` }),
+      S('path', { d: `M${sx * 20 - 11} 214 Q${sx * 20 - 12} 234 ${sx * 20 + 2} 236 L${sx * 20 + sx * 24} 236 Q${sx * 20 + sx * 30} 228 ${sx * 20 + 10 * sx} 218 Z`, fill: 'currentColor' }));
+    this.legs = S('g', {}, leg(-1), leg(1));
+    this.torso = S('path', { d: 'M-27 8 L-40 -136 Q-44 -170 -16 -176 L16 -176 Q44 -170 40 -136 L27 8 Q0 18 -27 8 Z', fill: 'currentColor' });
+    this.head = S('g', {}, S('path', { d: 'M-8 -176 L-7 -198 L7 -198 L8 -176 Z', fill: 'currentColor' }), S('ellipse', { cx: 0, cy: -236, rx: 39, ry: 42, fill: 'currentColor' }));
+    const arm = () => {
+      const fore = S('g', {}, S('line', { ...limb, 'stroke-width': 19, x1: 0, y1: 0, x2: 0, y2: FORE }), S('ellipse', { cx: 0, cy: FORE + 6, rx: 11, ry: 14, fill: 'currentColor' }));
+      const upper = S('g', {}, S('line', { ...limb, 'stroke-width': 24, x1: 0, y1: 0, x2: 0, y2: UPPER }), fore);
+      return { upper, fore };
+    };
+    this.armF = arm(); // front arm (+x, toward the screen)
+    this.armB = arm(); // back arm
+    this.upperBody = S('g', {}, this.armB.upper, this.torso, this.head, this.armF.upper);
+    this.body = S('g', {}, this.legs, this.upperBody);
+    this.el = S('svg', { class: 'fig', viewBox: '-170 -300 340 540', width: 340 * scale, height: 540 * scale }, this.body);
+  }
+  // pose: { a, b } front arm (deg, 0 = hanging), back arm { a2, b2 }, lean, head, breath, sway
+  pose(p) {
+    const m = this.mirror ? -1 : 1;
+    this.body.setAttribute('transform', `translate(${f(p.sway, 2)} 0) scale(${m} 1)`);
+    this.upperBody.setAttribute('transform', `rotate(${f(p.lean, 2)} 0 0) scale(1 ${f(p.breath, 4)})`);
+    this.head.setAttribute('transform', `rotate(${f(p.head, 2)} 0 -190)`);
+    this.armF.upper.setAttribute('transform', `translate(${SHOULDER.x} ${SHOULDER.y}) rotate(${f(p.a, 2)})`);
+    this.armF.fore.setAttribute('transform', `translate(0 ${UPPER}) rotate(${f(p.b, 2)})`);
+    this.armB.upper.setAttribute('transform', `translate(${-SHOULDER.x} ${SHOULDER.y}) rotate(${f(p.a2, 2)})`);
+    this.armB.fore.setAttribute('transform', `translate(0 ${UPPER}) rotate(${f(p.b2, 2)})`);
+  }
+}
+
+// Who does what, when — derived from the shared timeline.
+export function actionsFor(i, view) {
+  const acts = [];
+  for (const tp of TAPS) {
+    if (tp.who !== i || !tp[view]) continue;
+    acts.push({ type: 'point', a: tp.t - 1.5, b: tp.t + 0.5, key: tp[view] });
+    acts.push({ type: 'nod', at: tp.t + 0.35, amp: 7 });
+  }
+  for (const d of DRAGS) if (d.who === i) acts.push({ type: 'point', a: d.t0 - 0.9, b: d.t1 + 0.3, key: d.key });
+  acts.push({ type: 'wave', a: 0.4 + i * 0.18, b: 4.4 }, { type: 'wave', a: 66.3 + i * 0.15, b: 70.6 });
+  acts.push({ type: 'nod', at: 62.95 + i * 0.08, amp: 13 });
+  if (i === 2) acts.push({ type: 'nod', at: 36.05, amp: 13 });
+  return acts;
+}
+
+const angleTo = (dx, dy) => (Math.atan2(-dx, dy) * 180) / Math.PI;
+
+// Compute a pose. `shoulderWorld()` gives the front shoulder in world coords; `target(key)` a point.
+export function solvePose(t, i, acts, shoulderWorld, target, mirror) {
+  const ph = i * 1.7;
+  const idleA = -9 + 2.5 * Math.sin(t * 1.1 + ph), idleB = 8;
+  let a = idleA, b = idleB, lean = 0, head = 1.5 * Math.sin(t * 0.7 + ph);
+  // Waves
+  for (const w of acts) {
+    if (w.type !== 'wave') continue;
+    const k = win(t, w.a, w.b, { response: 0.9 });
+    if (k <= 0) continue;
+    const wa = -152, wb = 18 + 26 * Math.sin(2 * Math.PI * 1.15 * (t - w.a));
+    a += k * (wa - a); b += k * (wb - b); head += k * 4 * Math.sin(2 * Math.PI * 0.6 * (t - w.a));
+  }
+  // Points (blend consecutive targets by weight)
+  let wsum = 0, ang = 0;
+  for (const p of acts) {
+    if (p.type !== 'point') continue;
+    const k = win(t, p.a, p.b, { response: 0.75 });
+    if (k <= 0.001) continue;
+    const tg = target(p.key);
+    if (!tg) continue;
+    const sh = shoulderWorld();
+    let dx = tg.x - sh.x, dy = tg.y - sh.y;
+    if (mirror) dx = -dx;
+    ang += k * angleTo(dx, dy); wsum += k;
+  }
+  if (wsum > 0) {
+    const k = clamp(wsum);
+    const pa = ang / wsum;
+    a += k * (pa - a); b += k * (4 - b); lean += k * -4.5; head += k * -6;
+  }
+  // Nods
+  for (const n of acts) {
+    if (n.type !== 'nod') continue;
+    const tau = t - n.at;
+    if (tau < 0 || tau > 1.1) continue;
+    head += n.amp * Math.sin((Math.PI * tau) / 0.45) * Math.max(0, 1 - tau / 1.1) * (tau < 0.9 ? 1 : 0.5);
+  }
+  return { a, b, a2: 9 - 2 * Math.sin(t * 1.1 + ph), b2: -6, lean, head, breath: 1 + 0.008 * Math.sin(t * 1.6 + ph), sway: 2.2 * Math.sin(t * 0.45 + ph) };
+}
+
+export const shoulderOffset = (mirror, scale) => ({ x: (mirror ? -SHOULDER.x : SHOULDER.x) * scale, y: SHOULDER.y * scale });

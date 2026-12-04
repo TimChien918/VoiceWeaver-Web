@@ -1,0 +1,20 @@
+{
+  "name": "voiceweaver-web",
+  "private": true,
+  "version": "1.7.0",
+  "type": "module",
+  "description": "VoiceWeaver 網頁版。npm 只用於比賽演示系統（competition/）的建置與 4K 算圖；網站本身是純靜態檔案，不需要建置。",
+  "scripts": {
+    "demo:dev": "vite --config competition/vite.config.js",
+    "demo:build": "vite build --config competition/vite.config.js",
+    "render:preview": "vite build --config competition/vite.config.js && node competition/scripts/render.mjs --preview",
+    "render:master": "vite build --config competition/vite.config.js && node competition/scripts/render.mjs --master",
+    "render:master:no-alpha": "vite build --config competition/vite.config.js && node competition/scripts/render.mjs --master --no-alpha",
+    "demo:setup": "npm install && npx playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1",
+    "vite": "5.4.11",
+    "vite-plugin-singlefile": "2.0.3"
+  }
+}
