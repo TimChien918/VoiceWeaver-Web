@@ -18,8 +18,8 @@ export const SHOTS = [
   { scene: 'analysis', dur: 44 },
   { demo: [64, 73] },
   { scene: 'crisis', dur: 20 },
-  { demo: [73, DEMO_DUR] },
-  { scene: 'closing', dur: 26 },
+  { demo: [73, 77.8] },       // stop before the demo's own loop fade
+  { scene: 'closing', dur: 27.2 },
 ];
 let acc = 0;
 for (const s of SHOTS) {

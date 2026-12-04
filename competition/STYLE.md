@@ -62,18 +62,24 @@
 | 淺 ↔ 深色 | 約 1 秒的柔和淡換，避免實拍相機測光跳動 |
 | 換頁 | 新頁彈簧進場，舊頁淡出；轉場以外的時間只會有一頁可見 |
 
-## 7. 劇本與關鍵幀（79 秒）
+## 7. 劇本與關鍵幀（完整版 297 秒）
 
-| 時間 | 段落 | 人物 | 特寫 |
-|---|---|---|---|
-| 0–5 | 開場 VoiceWeaver | 有 | — |
-| 5–19.2 | 圖卡 | 有 | 11.0–15.8 |
-| 19.2–33 | 重組 | 無（滿版） | — |
-| 33–54.2 | 設定：玻璃效果、透明度／模糊度、深 ↔ 淺色、視覺輔助（色盲友善 → 低視力 → 標準） | 有 | 40.0–43.4 |
-| 54.2–64 | 復健 | 無（滿版） | — |
-| 64–79 | 報表、收尾 | 有 | 67.2–72.0 |
+完整分鏡在 [DIRECTOR.md](DIRECTOR.md)。全片由 `film.js` 驅動：
+- 片頭 0–20 秒
+- 主體 20–269.8 秒：原本 79 秒的操作示範切成 6 段，中間穿插 6 個滿版場景
+- 片尾 269.8–297 秒
 
-算圖會在上面每個邊界切成獨立片段（`render.mjs` 的 `SEGMENTS`）。
+| 元素 | 規格 | 程式 |
+|---|---|---|
+| 交織絲線 | 6 股正弦「聲波」，花園青與暖琥珀交替。用 `pathLength=1` 的虛線逐段畫出，可收束成一條繩 | `scenes/brand.js` `Weave` |
+| 嫩芽 | 一根莖加兩片葉，從絲線交會處向上長 | `scenes/brand.js` `Sprout` |
+| 主 Logo | 交織聲波與嫩芽標誌，加上字標「VoiceWeaver 語織者」 | `assets/mark.webp` |
+| App 圖示 | 圓角徽章，內有交織絲線與嫩芽 | `assets/appicon.webp` |
+| 絲線轉場 | 0.9 秒斜向擦除，邊緣有 6 股絲線 | `filmview.js` `wipe` |
+| 3D 裝置 | Blender Python 程序建模的 16:9 顯示器與 20.4:9 手機。片頭最後一格、片尾第一格都正對鏡頭，和 2D 舞台完全重合 | `blender/devices.py`、`scripts/blender.mjs` |
+| 場景模組 | 每個滿版場景一個檔案，設計畫布 1920×1080／1080×2448 | `scenes/*.js` |
+
+示範段落原本的關鍵幀，加上每個場景的邊界，都是分段算圖的切點（`render.mjs` 的 `FILM_SEGMENTS`）。
 
 ## 8. 聲音
 
@@ -85,6 +91,9 @@
 ## 9. 算圖與自檢
 
 - `npm run render:preview`：1080p 30fps。`npm run render:master`：4K 60fps。
+  - 主要成品是 `full-master/VoiceWeaver_competition_4k.mp4`（297 秒），直式版是 `clips-phone-vertical/VoiceWeaver_competition_phone.mp4`。
+  - 片頭、片尾另外輸出透明的 ProRes 4444 層：`clips-16x9/layers/opening_alpha.mov`、`closing_alpha.mov`。
+  - 音軌用兩段式 loudnorm 正規化到 −14 LUFS，真峰值 −1 dBTP。
   - 單一瀏覽器，循序算圖，以 pipe 直接送進 FFmpeg。
   - 每個片段都從重新載入的頁面開始，片段之間不會殘留任何狀態。
   - 片段的指紋取自畫面狀態；沒變的片段直接沿用快取（`competition-deliverables/.cache/`），最後無損拼接再合成音軌。`--force` 會全部重算。
@@ -93,7 +102,8 @@
   - `clips-16x9/layers/device3d_alpha.mov`：3D 轉場層
   - `clips-16x9/ui-only/ui16_full_alpha.mov`：純介面層
   - `clips-phone-vertical/phone_rog5s_framed_alpha.mov`：手機層
-- `npm run check:preview`／`check:master`：三步抽幀自檢，結果在 `competition-deliverables/checks/`。
-  - A 每 5 秒抽一張
+- `npm run check:preview`／`check:master`：片長驗證加三步抽幀自檢，結果在 `competition-deliverables/checks/`。
+  - 片長：ffprobe 確認 295–300 秒、有片頭片尾、響度 −14 LUFS、沒有全黑幀
+  - A 每 10 秒抽一張
   - B 找出畫面差異最大處並逐格精抽，同時偵測單格閃爍
   - C 檢核清單：比例、人數、指向、色盲與低視力、殘影、預設畫面、48 px

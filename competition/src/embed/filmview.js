@@ -8,8 +8,9 @@ import { SHOTS, XF, FILM_DUR, shotAt, demoTime, transitionOf } from './film.js';
 import { SCENES } from './scenes/index.js';
 
 export class FilmView {
-  constructor(inner, { portrait = false, b3d = '', fps = 60 } = {}) {
+  constructor(inner, { portrait = false, b3d = '', fps = 60, only = '' } = {}) {
     this.inner = inner;
+    this.only = only; // render a single scene on a transparent background (ProRes 4444 layer)
     this.W = inner.W; this.H = inner.H;
     this.portrait = portrait;
     const D = portrait ? [1080, 2448] : [1920, 1080];
@@ -34,10 +35,14 @@ export class FilmView {
   get stage() { return this.inner.stage; }
   setHeight(hh) { this.inner.setHeight?.(hh); }
 
+  // Promise that resolves when every visible scene has decoded what it needs (e.g. Blender frames)
+  settle() { return Promise.all(Object.values(this.scenes).map((sc) => sc.settle?.()).filter(Boolean)); }
+
   wrapOf(i) { const s = SHOTS[i]; return s.scene ? this.wraps[s.scene] : this.innerWrap; }
 
   render(T) {
     T = clamp(T, 0, FILM_DUR - 1e-6);
+    if (this.only) return this.renderOnly(T);
     const { i, lt } = shotAt(T);
     const cur = SHOTS[i];
     let a = i, b = null, p = 0, kind = null;
@@ -74,6 +79,17 @@ export class FilmView {
       if (kind === 'land') css(wb, 'opacity', String(f(smooth(p), 4)));
       else this.wipe(wb, easeInOut(p), p);
     }
+  }
+
+  renderOnly(T) {
+    const sh = SHOTS.find((x) => x.scene === this.only);
+    const root = { ...stateAt(demoTime(T)) };
+    const ov = this.scenes[this.only].render(clamp(T - sh.t0, 0, sh.dur - 1e-6), { portrait: this.portrait, T });
+    if (ov) Object.assign(root, ov);
+    applyRoot(root, 1);
+    for (const [id, w] of Object.entries(this.wraps)) css(w, 'visibility', id === this.only ? 'inherit' : 'hidden');
+    css(this.innerWrap, 'visibility', 'hidden');
+    css(this.weave, 'visibility', 'hidden');
   }
 
   // Diagonal wipe left → right; two teal and two amber threads weave along the moving edge.

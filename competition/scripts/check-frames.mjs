@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // 三步抽幀自檢 — run after every render, before anything is handed over.
 //
-//   npm run check:preview   (checks competition-deliverables/preview/full_complete_demo_preview.mp4)
-//   npm run check:master    (checks competition-deliverables/full-master/full_complete_demo_4k.mp4)
+//   npm run check:preview   (checks competition-deliverables/preview/VoiceWeaver_competition_preview.mp4)
+//   npm run check:master    (checks competition-deliverables/full-master/VoiceWeaver_competition_4k.mp4)
+//   片長  ffprobe duration 295–300 s, opening + closing present, −14 LUFS, no black frames
 //
 //   A 均勻粗抽   one frame every 5 s → contact sheet (rhythm, theme switches, full-bleed state)
 //   B 高動態精抽 per-frame luma difference (ffmpeg signalstats YDIF); the strongest changes are sampled
@@ -24,9 +25,11 @@ const OUT = join(ROOT, 'competition-deliverables');
 const PAGE = join(OUT, 'web-embed', 'index.html');
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const MASTER = process.argv.includes('--master');
-const VIDEO = MASTER ? join(OUT, 'full-master', 'full_complete_demo_4k.mp4') : join(OUT, 'preview', 'full_complete_demo_preview.mp4');
+const VIDEO = MASTER ? join(OUT, 'full-master', 'VoiceWeaver_competition_4k.mp4') : join(OUT, 'preview', 'VoiceWeaver_competition_preview.mp4');
+const FFPROBE = process.env.FFPROBE || 'ffprobe';
 const DIR = join(OUT, 'checks', MASTER ? 'master' : 'preview');
 const TL = await import(pathToFileURL(join(ROOT, 'competition', 'src', 'embed', 'timeline.js')).href);
+const FILM = await import(pathToFileURL(join(ROOT, 'competition', 'src', 'embed', 'film.js')).href);
 if (!existsSync(VIDEO)) { console.error(`✗ 找不到 ${relative(ROOT, VIDEO)}，請先算圖`); process.exit(1); }
 rmSync(DIR, { recursive: true, force: true }); mkdirSync(DIR, { recursive: true });
 const ff = (args) => { const r = spawnSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { encoding: 'utf8', maxBuffer: 1 << 28 }); if (r.status !== 0) throw new Error(r.stderr); return r; };
@@ -36,12 +39,30 @@ const fmtT = (t) => t.toFixed(2).padStart(5, '0');
 // lightness 0..1 of a computed colour (Chromium reports rgb() or oklab())
 const light = (c) => { let m = c.match(/oklab\(([\d.e+-]+)/); if (m) return +m[1]; m = c.match(/rgba?\((\d+), (\d+), (\d+)/); return m ? (+m[1] + +m[2] + +m[3]) / 765 : NaN; };
 
+// ── 片長 ──
+console.log('片長驗證');
+{
+  const r = spawnSync(FFPROBE, ['-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets,r_frame_rate:format=duration', '-of', 'json', VIDEO], { encoding: 'utf8' });
+  const j = JSON.parse(r.stdout);
+  const dur = +j.format.duration, frames = +j.streams[0].nb_read_packets, [n, d] = j.streams[0].r_frame_rate.split('/').map(Number);
+  const fpsV = n / d, at60 = Math.round(dur * 60);
+  check('L', '片長落在 04:55–05:00（295.0–300.0 秒）', dur >= 295 && dur <= 300, `ffprobe ${dur.toFixed(3)} 秒（${Math.floor(dur / 60)}:${(dur % 60).toFixed(2).padStart(5, '0')}），${frames} 幀 @ ${fpsV.toFixed(0)}fps，換算 60fps 為 ${at60} 幀（規定 17,700–18,000）`);
+  check('L', '具備完整片頭與片尾', FILM.SHOTS[0].scene === 'opening' && FILM.SHOTS.at(-1).scene === 'closing', `片頭 0–${FILM.SHOTS[0].t1}s，片尾 ${FILM.SHOTS.at(-1).t0}–${FILM.SHOTS.at(-1).t1}s`);
+  const e = spawnSync(FFMPEG, ['-hide_banner', '-nostats', '-i', VIDEO, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const I = +(e.match(/I:\s+(-?[\d.]+) LUFS/g) || ['']).pop().replace(/[^\d.-]/g, '');
+  const TP = +((e.match(/Peak:\s+(-?[\d.]+) dBFS/g) || ['']).pop().replace(/[^\d.-]/g, ''));
+  check('L', '響度 −14 LUFS（±1）、真峰值 ≤ −1 dBTP', Math.abs(I + 14) <= 1 && TP <= -0.9, `${I} LUFS，真峰值 ${TP} dBTP`);
+  const bd = spawnSync(FFMPEG, ['-hide_banner', '-nostats', '-i', VIDEO, '-vf', 'scale=320:-2,blackdetect=d=0.1:pic_th=0.998:pix_th=0.05', '-an', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const blacks = [...bd.matchAll(/black_start:([\d.]+) black_end:([\d.]+)/g)].map((m) => [+m[1], +m[2]]).filter(([a]) => a < FILM.FILM_DUR - 2.6);
+  check('L', '沒有全黑空白幀（最後淡出除外）', blacks.length === 0, blacks.map(([a, b]) => `${a.toFixed(2)}–${b.toFixed(2)}s`).join('、'));
+}
+
 // ── A ──
 console.log('A 均勻粗抽');
 const stamp = "drawtext=text='%{pts\\:hms}':x=12:y=12:fontsize=22:fontcolor=white:box=1:boxcolor=black@0.6";
 const hasDrawtext = spawnSync(FFMPEG, ['-hide_banner', '-filters'], { encoding: 'utf8' }).stdout.includes('drawtext');
-ff(['-i', VIDEO, '-vf', `fps=1/5,scale=480:-2${hasDrawtext ? ',' + stamp : ''},tile=4x4:padding=6:color=white`, '-frames:v', '1', '-q:v', '3', join(DIR, 'A_uniform.jpg')]);
-check('A', '每 5 秒抽一張的總覽表', true, 'A_uniform.jpg（由左至右、由上而下：0、5、10 … 75 秒）');
+ff(['-i', VIDEO, '-vf', `fps=1/10,scale=400:-2${hasDrawtext ? ',' + stamp : ''},tile=6x5:padding=6:color=white`, '-frames:v', '1', '-q:v', '3', join(DIR, 'A_uniform.jpg')]);
+check('A', '每 10 秒抽一張的總覽表', true, 'A_uniform.jpg（由左至右、由上而下：0、10、20 … 290 秒）');
 
 // ── B ──
 console.log('B 高動態精抽');
@@ -56,14 +77,14 @@ for (let i = 0; i < lines.length; i++) {
 rmSync(meta);
 const fps = series.length > 1 ? Math.round(1 / (series[1].t - series[0].t)) : 30;
 const peaks = [];
-for (const p of [...series].sort((a, b) => b.d - a.d)) { if (peaks.length >= 8) break; if (peaks.every((q) => Math.abs(q.t - p.t) > 1.5)) peaks.push(p); }
+for (const p of [...series].sort((a, b) => b.d - a.d)) { if (peaks.length >= 12) break; if (peaks.every((q) => Math.abs(q.t - p.t) > 1.5)) peaks.push(p); }
 peaks.sort((a, b) => a.t - b.t);
 for (const p of peaks) {
   const a = Math.max(0, p.t - 3 / fps);
   const st = `drawtext=text='%{pts\\:hms\\:${a.toFixed(3)}}':x=12:y=12:fontsize=22:fontcolor=white:box=1:boxcolor=black@0.6`;
   ff(['-ss', String(a), '-i', VIDEO, '-frames:v', '1', '-vf', `scale=480:-2${hasDrawtext ? ',' + st : ''},tile=6x1:padding=4:color=white`, '-q:v', '3', join(DIR, `B_peak_${fmtT(p.t)}s.jpg`)]);
 }
-check('B', '畫面變化最大的 8 個位置逐格精抽', true, peaks.map((p) => `${p.t.toFixed(2)}s`).join('、'));
+check('B', '畫面變化最大的 12 個位置逐格精抽', true, peaks.map((p) => `${p.t.toFixed(2)}s`).join('、'));
 // flicker = an isolated one-frame spike (both neighbours calm)
 const flick = [];
 for (let i = 1; i < series.length - 1; i++) {
@@ -156,6 +177,21 @@ await shot(51.2, 'C_lowvision_51.2s.jpg');
 await shot(8, 'C_scale_figures_8s.jpg');
 await shot(45.6, 'C_dark_figures_45.6s.jpg');
 
+// film: full-bleed scenes have no people and no toolbar; the film page has no JS errors
+{
+  const fp = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  fp.on('pageerror', (e) => errors.push('film: ' + e.message));
+  await fp.goto(`${pathToFileURL(PAGE).href}?mode=render&view=mix&film=1`);
+  await fp.waitForFunction('window.READY === true');
+  const bad = [];
+  for (const sh of FILM.SHOTS.filter((x) => x.scene)) for (let t = sh.t0 + 0.6; t < sh.t1 - 0.6; t += 1) {
+    const r = await fp.evaluate((t) => { window.render(t); const vis = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }); return { figs: [...document.querySelectorAll('.fig')].filter(vis).length, bar: [...document.querySelectorAll('.player, .chap')].filter(vis).length }; }, t);
+    if (r.figs || r.bar) bad.push(`${t.toFixed(1)}s ${sh.scene}`);
+  }
+  check('C', '無人段落是滿版純介面（沒有人物、工具列）', bad.length === 0, bad.length ? bad.slice(0, 5).join('、') : `${FILM.SHOTS.filter((x) => x.scene).length} 個場景逐秒檢查`);
+  await fp.close();
+}
+
 // default live page = clean iPad shooting mode
 const live = await browser.newPage({ viewport: { width: 1180, height: 820 } });
 live.on('pageerror', (e) => errors.push('live: ' + e.message));
@@ -184,7 +220,7 @@ const md = `# 三步抽幀自檢報告（${MASTER ? '4K master' : '1080p preview
 ${results.map((r) => `| ${r.step} | ${r.name} | ${r.ok ? '✓' : '✗'} | ${r.detail.replace(/\|/g, '/')} |`).join('\n')}
 
 ## 圖檔
-- A_uniform.jpg：每 5 秒一張的總覽
+- A_uniform.jpg：每 10 秒一張的總覽
 - B_peak_*.jpg：畫面變化最大的位置，前 3 格到後 2 格
 - C_*.jpg：人物比例、深色小白人、色盲友善、低視力、預設實拍畫面
 `;

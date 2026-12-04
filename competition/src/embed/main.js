@@ -71,12 +71,13 @@ if (MODE === 'render') {
   mount(name, { framed, touch: q.get('touch') !== '0' });
   if (name === 'web' && !framed) view.setHeight(720);
   if (FILM) {
-    const film = new FilmView(view, { portrait: view.W < view.H, b3d: q.get('b3d') || '', fps: Number(q.get('fps')) || 60 });
+    const film = new FilmView(view, { portrait: view.W < view.H, b3d: q.get('b3d') || '', fps: Number(q.get('fps')) || 60, only: q.get('only') || '' });
     outer.replaceChildren(film.el);
     window.__demoView = view;
     view = film;
     window.DUR = FILM_DUR;
     window.render = (t) => film.render(t);
+    window.__settle = () => film.settle();
     window.renderAudio = () => renderWav(48000, FILM_DUR, filmSounds((id) => film.scenes[id].sounds()));
   } else {
     window.DUR = DUR;

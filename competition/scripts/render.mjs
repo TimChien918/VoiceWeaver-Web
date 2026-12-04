@@ -41,7 +41,7 @@ const flag = (n) => argv.includes(`--${n}`);
 const opt = (n, d) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.split('=')[1] : d; };
 const MASTER = flag('master');
 const ALPHA = !flag('no-alpha');
-const ONLY = opt('only', 'mix,stage,ui,phone,layers').split(',');
+const ONLY = opt('only', 'film,film-phone,scenes,stage,ui,phone,layers').split(',');
 const FORCE = flag('force');
 
 // Profiles. Master = DaVinci Resolve (free, macOS) friendly: UHD, CFR 60, H.264 High 8-bit 4:2:0 bt709,
@@ -55,6 +55,10 @@ const TL = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url
 const KEYS = [...new Set([0, TL.DUR, ...TL.CHAPTERS.map((c) => c.t0), ...TL.CAST_SEGMENTS.flatMap((c) => [c.t0, c.t1]), ...TL.CLOSEUPS.flat()]
   .map((x) => Math.round(x * 10) / 10))].filter((x) => x >= 0 && x <= TL.DUR).sort((a, b) => a - b);
 export const SEGMENTS = KEYS.slice(0, -1).map((a, i) => [a, KEYS[i + 1]]);
+// The 297 s competition film (film.js): segments = every shot boundary + the demo's keyframes mapped into film time
+const FILM = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'embed', 'film.js')).href);
+const FK = FILM.filmKeys(KEYS);
+const FILM_SEGMENTS = FK.slice(0, -1).map((a, i) => [a, FK[i + 1]]);
 
 const CHAPTERS = [
   ['01_intro', 0, 5], ['02_aac', 5, 19], ['03_compose', 19, 33], ['04_settings', 33, 54],
@@ -89,12 +93,12 @@ function encoder(outFile, { fps, size, img, alpha, audio }) {
   return { write, end: async () => { ff.stdin.end(); await done; } };
 }
 
-async function renderPass(browser, { label, view, viewport, size, alpha = false, cast = 'auto', touch = true, layer, outFile, audio, from = 0, to }) {
+async function renderPass(browser, { label, view, viewport, size, alpha = false, cast = 'auto', touch = true, layer, outFile, audio, from = 0, to, extra = {}, segments = SEGMENTS }) {
   const dsf = size[0] / viewport[0];
   const ctx = await browser.newContext({ viewport: { width: viewport[0], height: viewport[1] }, deviceScaleFactor: dsf, colorScheme: 'light', reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.error(`  [${label}] page error:`, e.message));
-  const params = { mode: 'render', view, cast, ...(touch ? {} : { touch: '0' }), ...(alpha ? { frame: '1', transparent: '1' } : {}), ...(layer ? { layer } : {}) };
+  const params = { mode: 'render', view, cast, ...(touch ? {} : { touch: '0' }), ...(alpha ? { frame: '1', transparent: '1' } : {}), ...(layer ? { layer } : {}), ...extra };
   await page.goto(`${pathToFileURL(PAGE).href}?${new URLSearchParams(params)}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 60000 });
   const dur = await page.evaluate('window.DUR');
@@ -107,11 +111,11 @@ async function renderPass(browser, { label, view, viewport, size, alpha = false,
   const passId = createHash('sha1').update(JSON.stringify({ P, size, viewport, params })).digest('hex').slice(0, 12);
   const cacheDir = join(OUT, '.cache', `${relative(OUT, outFile).replace(/[\/]/g, '__').replace(/\.(mp4|mov)$/, '')}-${passId}`);
   mkdirSync(cacheDir, { recursive: true });
-  const segs = SEGMENTS.map(([a, b]) => [Math.max(a, from), Math.min(b, end)]).filter(([a, b]) => b - a > 1e-6);
+  const segs = segments.map(([a, b]) => [Math.max(a, from), Math.min(b, end)]).filter(([a, b]) => b - a > 1e-6);
   const shot = async (t, small) => {
     // wait two animation frames after render(t) so the capture is guaranteed to show this frame's paint
     // (capturing straight away can return the previous frame on heavy glass scenes → duplicate + jump)
-    await page.evaluate((t) => new Promise((done) => { window.render(t); requestAnimationFrame(() => requestAnimationFrame(done)); }), t);
+    await page.evaluate(async (t) => { window.render(t); if (window.__settle) await window.__settle(); await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); }, t);
     const o = small ? { format: 'jpeg', quality: 70, clip: { x: 0, y: 0, width: viewport[0], height: viewport[1], scale: 0.125 / dsf } } : { format: fmt, ...(fmt === 'jpeg' ? { quality: 94 } : {}) };
     const { data } = await cdp.send('Page.captureScreenshot', { ...o, optimizeForSpeed: true, captureBeyondViewport: false, fromSurface: true });
     return Buffer.from(data, 'base64');
@@ -160,14 +164,32 @@ async function renderPass(browser, { label, view, viewport, size, alpha = false,
   if (r.status !== 0) throw new Error(`concat failed: ${outFile}`);
 }
 
-async function renderAudio(browser, file) {
+async function renderAudio(browser, file, film = false) {
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
   const page = await ctx.newPage();
-  await page.goto(`${pathToFileURL(PAGE).href}?mode=render&view=stage`);
+  await page.goto(`${pathToFileURL(PAGE).href}?mode=render&view=stage${film ? '&film=1' : ''}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 60000 });
   const b64 = await page.evaluate(() => window.renderAudio());
   writeFileSync(file, Buffer.from(b64, 'base64'));
   await ctx.close();
+}
+// Loudness master (lemo-opuscar TECHNIQUE §6): two-pass EBU R128 loudnorm to −14 LUFS, true peak −1 dBTP.
+function loudnorm(src, dst) {
+  const m = spawnSync(FFMPEG, ['-hide_banner', '-i', src, '-af', 'loudnorm=I=-14:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' });
+  const j = JSON.parse(m.stderr.slice(m.stderr.lastIndexOf('{'), m.stderr.lastIndexOf('}') + 1));
+  const af = `loudnorm=I=-14:TP=-1:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`;
+  const r = spawnSync(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', src, '-af', af, '-ar', '48000', '-c:a', 'pcm_s16le', dst], { stdio: 'inherit' });
+  if (r.status !== 0) throw new Error('loudnorm failed');
+  return j;
+}
+// Blender 3D device frames (opening / closing). Returns a URL relative to web-embed/, or '' if unavailable.
+function blenderFrames() {
+  const script = join(ROOT, 'competition', 'scripts', 'blender.mjs');
+  if (!existsSync(script) || flag('no-blender')) return '';
+  const r = spawnSync(process.execPath, [script, MASTER ? '--master' : '--preview'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  const dir = (r.stdout || '').trim().split('\n').pop();
+  if (r.status !== 0 || !dir || !existsSync(join(dir, 'opening'))) { console.warn('  ⚠ Blender 3D 影格無法產生，片頭片尾改用 CSS 3D 版本'); return ''; }
+  return relative(join(OUT, 'web-embed'), dir).split('\\').join('/');
 }
 
 function cut(src, dst, a, b, withAudio = true) {
@@ -183,6 +205,7 @@ function probe(file) {
   try { return JSON.parse(r.stdout); } catch { return null; }
 }
 
+const SCENE_NAMES = { opening: '片頭：碎詞 → 交織絲線與嫩芽 → 主 Logo → Blender 3D 裝置翻飛', context: '情境感知：GPS/POI＋影像辨識', gaze: '眼動操作：校正 → 視線停留選取', how: '運作原理：等軸拆解', a11y: '無障礙：低視力超大字、焦點、aria-live、震動、帶通與壓縮', analysis: '復健分析：FFT → Mel → MFCC → DTW → 分數與聲紋', crisis: '危機求助：長按 3 秒 → 通知家人', closing: '片尾：3D 收回 → 絲線與嫩芽 → 理念 → 雙版 Logo → 指標卡 → 淡出' };
 function writeManifest() {
   const rows = [];
   const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : rows.push(p); } };
@@ -193,7 +216,7 @@ function writeManifest() {
     const fps = v ? eval(v.r_frame_rate).toFixed(2).replace(/\.00$/, '') : '';
     const mb = (statSync(p).size / 1048576).toFixed(1);
     const rel = relative(OUT, p);
-    const who = rel.includes('figures_alpha') ? '人物指向層（透明）' : rel.includes('device3d') ? '3D 轉場層（透明）' : rel.includes('with-figures') ? '有人物（小黑人/小白人指向）' : rel.startsWith('full-master') || rel.includes('full_complete') ? '交替（見下方段落表）' : '無人物 · 適合疊加實拍';
+    const who = rel.includes('VoiceWeaver_competition') ? '完整比賽版（片頭＋主體＋片尾）' : rel.includes('opening_alpha') ? '片頭層（透明）' : rel.includes('closing_alpha') ? '片尾層（透明）' : rel.includes('figures_alpha') ? '人物指向層（透明）' : rel.includes('device3d') ? '3D 轉場層（透明）' : rel.includes('with-figures') ? '有人物（小黑人/小白人指向）' : rel.startsWith('full-master') || rel.includes('full_complete') ? '交替（見下方段落表）' : '無人物 · 適合疊加實拍';
     return `| \`${rel}\` | ${who} | ${v ? `${v.width}×${v.height}` : ''} | ${fps} | ${v ? `${v.codec_name} ${v.profile || ''} ${v.pix_fmt || ''} ${v.color_space || ''}`.trim() : ''} | ${a ? `${a.codec_name} ${a.sample_rate / 1000}kHz ${Math.round((a.bit_rate || 0) / 1000)}k` : '—'} | ${Number(j?.format?.duration || 0).toFixed(2)}s | ${mb} MB |`;
   });
   const md = `# competition-deliverables · 檔案規格清單
@@ -204,16 +227,10 @@ function writeManifest() {
 |---|---|---|---|---|---|---|---|
 ${lines.join('\n') || '| （尚未算圖：在 M1 執行 npm run render:master） | | | | | | | |'}
 
-## 章節與段落（完整動畫參考版）
-| 時間 | 章節 | 小人 | 手機特寫 |
-|---|---|---|---|
-| 0–5s | 開場 VoiceWeaver | 有（兩人揮手） | — |
-| 5–19s | 圖卡：點「我／想要／喝水」→ 朗讀 | 有（指向圖卡、朗讀鍵） | 11.0–15.8s 朗讀鍵（近拍，不帶人） |
-| 19–33s | 重組：碎詞 → 三個候選句 → 確認朗讀 | **無**（介面滿版，可翻飛） | — |
-| 33–54s | 設定 › 偏好：玻璃效果 毛玻璃／不用毛玻璃、透明度／模糊度、深色 ↔ 淺色、視覺輔助 標準／色盲友善／低視力 | 有（深色時變白色剪影） | 40.0–43.4s 設定頁滑桿（近拍，不帶人） |
-| 54–64s | 復健：選句、錄音光圈、92 分 | **無**（介面滿版） | — |
-| 64–73s | 報表：週趨勢、點今天 → 右側抽屜 | 有（指向表格列） | 67.2–72.0s 表格展開（近拍，不帶人） |
-| 73–79s | 收尾 VoiceWeaver | 有（兩人揮手） | — |
+## 完整版結構（${FILM.FILM_DUR} 秒 = ${FILM.FILM_FRAMES} 幀 @ 60fps，規定 295–300 秒）
+| 時間 | 片段 | 人物 |
+|---|---|---|
+${FILM.SHOTS.map((x) => `| ${x.t0.toFixed(1)}–${x.t1.toFixed(1)}s | ${x.scene ? SCENE_NAMES[x.scene] : `操作示範 ${x.demo[0]}–${x.demo[1]}s`} | ${x.scene ? '無（滿版）' : '依示範段落'} |`).join('\n')}
 
 人物：固定兩位（左右各一），依 55 吋顯示器真實比例（約 170 cm 對 122×69 cm），手停在螢幕邊框，不遮介面。
 
@@ -249,9 +266,33 @@ mkdirSync(tmp, { recursive: true });
 try {
   const wav = join(tmp, 'audio.wav');
   await renderAudio(browser, wav);
-  console.log('  ♪ 音訊：Web Audio 離線算圖完成（400–2000 Hz · 壓縮器 · 固定增益）');
+  const filmRaw = join(tmp, 'film_raw.wav'), filmWav = join(tmp, 'film.wav');
+  await renderAudio(browser, filmRaw, true);
+  const L = loudnorm(filmRaw, filmWav);
+  console.log(`  ♪ 音訊：Web Audio 離線算圖完成（400–2000 Hz · 壓縮器 · 固定增益）；完整版響度 ${L.input_i} → −14 LUFS`);
   const audio = partial ? undefined : wav;
+  const filmAudio = partial ? undefined : filmWav;
   const suffix = partial ? `_${from}-${to ?? 'end'}` : '';
+  const b3d = ONLY.some((x) => ['film', 'scenes'].includes(x)) ? blenderFrames() : '';
+  if (b3d) console.log(`  ◆ Blender 3D 影格：${b3d}`);
+  const filmExtra = { film: '1', fps: String(P.fps), ...(b3d ? { b3d } : {}) };
+
+  if (ONLY.includes('film')) {
+    const name = MASTER ? 'VoiceWeaver_competition_4k.mp4' : 'VoiceWeaver_competition_preview.mp4';
+    await renderPass(browser, { label: '完整版 4:57 16:9', view: 'mix', viewport: [1920, 1080], size: P.stage, outFile: join(dirs.full, name.replace('.mp4', `${suffix}.mp4`)), audio: filmAudio, from, to, extra: filmExtra, segments: FILM_SEGMENTS });
+  }
+  if (ONLY.includes('film-phone')) {
+    await renderPass(browser, { label: '完整版 4:57 直式', view: 'phone', viewport: [412, 934], size: P.phone, outFile: join(dirs.phone, `VoiceWeaver_competition_phone${suffix}.mp4`), audio: filmAudio, from, to, extra: filmExtra, segments: FILM_SEGMENTS });
+  }
+  if (ONLY.includes('scenes') && ALPHA && !partial) {
+    // 片頭 / 片尾 ProRes 4444 layers (transparent background) for DaVinci
+    const d = join(dirs.stage, 'layers'); mkdirSync(d, { recursive: true });
+    for (const id of ['opening', 'closing']) {
+      const sh = FILM.SHOTS.find((x) => x.scene === id);
+      const segs = FILM_SEGMENTS.filter(([a, b]) => a >= sh.t0 - 1e-6 && b <= sh.t1 + 1e-6);
+      await renderPass(browser, { label: `${id === 'opening' ? '片頭' : '片尾'} ProRes 4444`, view: 'mix', alpha: true, viewport: [1920, 1080], size: P.stage, outFile: join(d, `${id}_alpha.mov`), from: sh.t0, to: sh.t1, extra: { ...filmExtra, only: id }, segments: segs });
+    }
+  }
 
   if (ONLY.includes('mix')) {
     const name = MASTER ? 'full_complete_demo_4k.mp4' : 'full_complete_demo_preview.mp4';

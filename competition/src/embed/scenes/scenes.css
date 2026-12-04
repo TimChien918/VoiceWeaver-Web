@@ -18,3 +18,4 @@
 /* Thread wipe between shots */
 .film-weave { position: absolute; inset: 0; pointer-events: none; z-index: 90; overflow: visible; }
 .film-weave path { fill: none; stroke-linecap: round; }
+.transparent .scn-host { background: transparent; }
