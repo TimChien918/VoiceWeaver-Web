@@ -5,7 +5,8 @@
 //   material     "liquid"（毛玻璃）| "flat"（不用毛玻璃＝完全不透明，同 Apple「降低透明度」）
 //   glassTransp  0–100：毛玻璃的透明度（%），只在 liquid 時有作用
 //   glassBlur    0–100：毛玻璃的模糊度（%），對應 0–48px，只在 liquid 時有作用
-// 沒有其他視覺風格：<html data-style> 永遠是 "glass"。
+//   vision       "standard"（一般長輩）| "colorblind"（色盲友善）| "lowvision"（瞎子／極度低視力：黑底黃白粗框、超大字、強制不用毛玻璃）
+// 沒有其他視覺風格：<html data-style> 永遠是 "glass"。<html data-vision> 跟著 vision，lowvision 另外打開 data-contrast="high"。
 //
 // 寫到畫面上的（比賽演示 web-embed 也讀這些，不必 import 這支）：
 //   <html data-style data-theme data-material>，:root 的 --g-alpha（0–1 面板不透明度）與 --g-blur（px）。
@@ -13,6 +14,7 @@
 //   window.VoiceWeaverAppearance = { get, set, subscribe }。
 
 export const MATERIALS = ["liquid", "flat"];
+export const VISIONS = ["standard", "colorblind", "lowvision"];
 // 切換材質時，兩條滑桿跳到這一段的建議值（使用者之後可以再微調）
 export const MATERIAL_PRESETS = {
   liquid: { glassTransp: 45, glassBlur: 60 },
@@ -38,6 +40,9 @@ export function snapshot(){
     theme: s.theme || "auto",
     resolvedTheme: resolvedTheme(),
     material: MATERIALS.includes(s.material) ? s.material : "liquid",
+    vision: VISIONS.includes(s.vision) ? s.vision : "standard",
+    // 實際畫在畫面上的材質：低視力模式強制不用毛玻璃（不改使用者原本的選擇）
+    effectiveMaterial: (s.vision === "lowvision") ? "flat" : (MATERIALS.includes(s.material) ? s.material : "liquid"),
     glassTransp: clamp100(s.glassTransp ?? MATERIAL_PRESETS.liquid.glassTransp),
     glassBlur: clamp100(s.glassBlur ?? MATERIAL_PRESETS.liquid.glassBlur),
   };
@@ -49,10 +54,28 @@ export function applyAppearance(state){
   if (state) _state = state;
   const el = document.documentElement;
   const a = snapshot();
-  el.setAttribute("data-material", a.material);
+  // 淺深色切換時整頁柔和淡換（0.9 秒），實拍時相機測光才不會猛跳
+  const prevTheme = applyAppearance._last;   // applyTheme 已先改過 data-theme，所以記在這裡比對
+  applyAppearance._last = a.resolvedTheme;
+  if (prevTheme && prevTheme !== a.resolvedTheme && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.classList.add("vw-theme-fade");
+    clearTimeout(applyAppearance._fade);
+    applyAppearance._fade = setTimeout(() => el.classList.remove("vw-theme-fade"), 1000);
+  }
+  el.setAttribute("data-theme", a.resolvedTheme);
+  el.setAttribute("data-vision", a.vision);
+  if (a.vision === "lowvision") el.setAttribute("data-contrast", "high");
+  else if (!_state?.settings?.highContrast) el.removeAttribute("data-contrast");
+  el.setAttribute("data-material", a.effectiveMaterial);
   // 透明度 100% 時面板仍留 20% 不透明：再透下去字就讀不到了（長輩、低視能）
-  const alpha = a.material === "flat" ? 1 : +(1 - a.glassTransp / 100 * 0.8).toFixed(3);
-  const blur = a.material === "flat" ? 0 : Math.round(a.glassBlur / 100 * MAX_BLUR_PX);
+  const flatNow = a.effectiveMaterial === "flat";
+  const alpha = flatNow ? 1 : +(1 - a.glassTransp / 100 * 0.8).toFixed(3);
+  const blur = flatNow ? 0 : Math.round(a.glassBlur / 100 * MAX_BLUR_PX);
+  // 低視力：字級至少 1.3 倍
+  if (a.vision === "lowvision") {
+    const f = parseFloat(_state?.settings?.font) || 1;
+    el.style.setProperty("--font", Math.max(f, 1.3) + "rem");
+  }
   el.style.setProperty("--g-alpha", String(alpha));
   el.style.setProperty("--g-blur", blur + "px");
   syncControls();
@@ -68,7 +91,7 @@ export function applyAppearance(state){
 // 同一個瀏覽器裡開著的其他 VoiceWeaver 分頁／框（例如 preview.html 的手機框與桌面框、比賽演示）
 // 一起換外觀：只同步外觀這幾個欄位，收到的那邊不再轉發。
 const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("vw-appearance") : null;
-const SYNC_KEYS = ["theme", "material", "glassTransp", "glassBlur"];
+const SYNC_KEYS = ["theme", "material", "glassTransp", "glassBlur", "vision", "highContrast"];
 function broadcast(){
   if (!bc || !_state) return;
   const s = _state.settings, out = {};
@@ -82,8 +105,11 @@ export function setAppearance(patch = {}){
   const s = _state.settings;
   if (patch.material === "frost") patch.material = "liquid";   // 舊值相容
   if (patch.material && MATERIALS.includes(patch.material) && patch.material !== s.material) {
-    s.material = patch.material;
-    if (!("glassTransp" in patch) && !("glassBlur" in patch)) Object.assign(s, MATERIAL_PRESETS[patch.material]);
+    s.material = patch.material;   // 兩條滑桿保留使用者上次的數值，切回毛玻璃時不會被重設
+  }
+  if (patch.vision && VISIONS.includes(patch.vision)) {
+    s.vision = patch.vision;
+    s.highContrast = patch.vision === "lowvision";   // 舊欄位同步（demo.js 等還在讀）
   }
   if ("glassTransp" in patch) s.glassTransp = clamp100(patch.glassTransp);
   if ("glassBlur" in patch) s.glassBlur = clamp100(patch.glassBlur);
@@ -102,11 +128,18 @@ function syncControls(){
     placePill(seg);
   }
   const tr = document.getElementById("s_glassTransp"), bl = document.getElementById("s_glassBlur");
-  const flat = a.material === "flat";
+  const flat = a.effectiveMaterial === "flat";
+  const vseg = document.getElementById("s_vision");
+  if (vseg) {
+    vseg.querySelectorAll("button[data-vision]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.vision === a.vision)));
+    placePill(vseg);
+  }
+  // 低視力時材質鎖在「不用毛玻璃」
+  seg?.querySelectorAll("button").forEach(b => { b.disabled = a.vision === "lowvision"; });
   const sl = document.getElementById("ap_sliders");
   if (sl) sl.hidden = flat;
-  if (tr) { tr.value = a.glassTransp; tr.disabled = flat; paintRange(tr); }
-  if (bl) { bl.value = a.glassBlur; bl.disabled = flat; paintRange(bl); }
+  if (tr) { tr.value = a.glassTransp; tr.disabled = flat; tr.setAttribute("aria-valuetext", a.glassTransp + "%"); paintRange(tr); }
+  if (bl) { bl.value = a.glassBlur; bl.disabled = flat; bl.setAttribute("aria-valuetext", a.glassBlur + "%"); paintRange(bl); }
   const tv = document.getElementById("glassTranspVal"), bv = document.getElementById("glassBlurVal");
   if (tv) tv.textContent = flat ? "—" : a.glassTransp + "%";
   if (bv) bv.textContent = flat ? "—" : a.glassBlur + "%";
@@ -144,6 +177,11 @@ export function setupAppearance({ state, save, applyTheme }){
     const b = e.target.closest("button[data-theme-opt]");
     if (b) setAppearance({ theme: b.dataset.themeOpt });
   });
+  const vseg = document.getElementById("s_vision");
+  vseg?.addEventListener("click", e => {
+    const b = e.target.closest("button[data-vision]");
+    if (b) setAppearance({ vision: b.dataset.vision });
+  });
   const seg = document.getElementById("s_material");
   seg?.addEventListener("click", e => {
     const b = e.target.closest("button[data-material]");
@@ -167,7 +205,7 @@ export function setupAppearance({ state, save, applyTheme }){
   paintAll(); setTimeout(paintAll, 0);
 
   // 設定子頁剛打開時，分段控制才有寬度：那時再擺一次膠囊
-  const placeAll = () => { if (seg) placePill(seg); if (tseg) placePill(tseg); };
+  const placeAll = () => { [seg, tseg, vseg].forEach(x => x && placePill(x)); };
   new ResizeObserver(placeAll).observe(document.body);
   document.addEventListener("click", () => requestAnimationFrame(() => { placeAll(); paintAll(); }), true);
 

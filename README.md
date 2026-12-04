@@ -237,10 +237,19 @@ Apple 極簡工藝＋可調整的 Liquid Glass，為長輩、聽損與不熟國�
   - `preview.html`：把兩個版本並排放進 ROG Phone 5s 與 16:9 桌面的高擬真外框，同時預覽。
 - **外觀設定（設定 › 偏好）只有兩組選擇**：「淺色／深色」與「毛玻璃／不用毛玻璃」（不用毛玻璃＝Apple「降低透明度」）。
   選毛玻璃時另有透明度、模糊度 0～100% 即時滑桿。高對比模式與系統的「降低透明度」永遠優先。
-- **色彩**：全部 `oklch()`，在 Display-P3 螢幕上提高彩度；淺色 `#FFFFFF / #F5F5F7`、深色 OLED `#000000 / #1C1C1E`。
+- **色彩**：全部 `oklch()`，在 Display-P3 螢幕上提高彩度。主色取自品牌 Logo：**花園青綠**（Garden Teal）＋**暖琥珀**（Warm Amber，用在主要按鈕、選取狀態與引導光圈）。
+  淺色是暖白底（不用純白）配深炭灰字；深色是 OLED 純黑配柔白字。切換淺／深色會用 0.9 秒漸變，拍攝時鏡頭曝光不會突然跳。
+  所有文字對比都達 WCAG AA 4.5:1，觸控目標至少 48px。
+- **視覺輔助（設定 › 偏好 › 視覺輔助）**：
+  - **色盲友善**：藍綠＋橘＋紫的色盲安全色盤，而且不只靠顏色：詞性圖卡加形狀符號（■▲●◆），選取狀態加粗框與 ✓，目前分頁加底線。
+  - **低視力**：黑底＋亮黃／白粗框、大字，強制不用毛玻璃、幾乎關掉動畫，並自動開啟提示音與震動。
+- **觸感回饋（不靠語音）**：「點擊提示音」用 Web Audio 即時合成，全部經過 400～2,000Hz 帶通濾波與壓縮器，音量固定、不刺耳；
+  「震動回饋」在支援的手機上提供。讀屏（VoiceOver／TalkBack）有完整的 aria-label、aria-live 播報與滑桿百分比。
+- **品牌**：登入頁與頂端列使用 VoiceWeaver 語織者 Logo；網站圖示、iOS 主畫面圖示與 PWA 圖示用 App 圖標（`assets/brand/`）。
+  `manifest.json`＋iOS meta 讓 iPad／手機「加入主畫面」後全螢幕開啟。
 - **動態**：按鈕、膠囊、跳板卡、表格列都用 CSS `linear()` 取樣的物理彈簧；Hover 微放大＋跟著指標的高光，按下 `scale(.95)` 回彈；
   分頁膠囊共享元素滑動；列表交錯進場。系統開了「減少動態」就全部換成淡入。
-- **給其他程式（比賽演示）讀的外觀狀態**：`<html data-style data-theme data-material>`、`--g-alpha`、`--g-blur`、
+- **給其他程式（比賽演示）讀的外觀狀態**：`<html data-style data-theme data-material data-vision>`、`--g-alpha`、`--g-blur`、
   `vw:appearance` 事件與 `window.VoiceWeaverAppearance.{get,set,subscribe}`（見 `js/appearance.js` 檔頭）。
   原本的「視覺風格」（科技、可愛、動漫、簡約）已移除，不再分風格。
 
@@ -507,13 +516,16 @@ match /grants/{uid} {
 ```text
 index.html              主介面（重組、復健、報表、圖卡、歷史、設定六個分頁 + 求救／鎖定彈窗）
 style.css               基礎樣式、響應式版面（舊的四種風格變數已不再套用）
-css/glass.css           晶透風格（預設）：Liquid Glass 材質、App／網頁兩套版面、彈簧動效
+css/glass.css           晶透風格（預設）：Liquid Glass 材質、App／網頁兩套版面、彈簧動效、色盲／低視力模式
+assets/brand/           Logo 與 App 圖標
+manifest.json           PWA 設定（加入主畫面後全螢幕）
 preview.html            裝置預覽：ROG Phone 5s（版本 A）＋16:9 桌面（版本 B）並排
 css/admin.css           開發者控制中心的樣式（只有管理員會載入）
 config.example.js    →  另存 config.js 填入 Firebase 設定
 s2t_map.txt / s2t_phrases.txt   簡轉繁字元／詞組對照表（zhconv.js 用）
 js/
-├── appearance.js       外觀：材質三段＋透明度／模糊度、指標高光、外觀狀態廣播（給演示系統）
+├── appearance.js       外觀：淺深色、毛玻璃／不用毛玻璃＋透明度／模糊度、視覺輔助、外觀狀態廣播（給演示系統）
+├── feedback.js         點擊提示音（400–2000Hz 帶通＋壓縮器）、震動回饋、讀屏語意
 ├── app.js              主邏輯（分頁、重組、AAC、最愛、多語朗讀、雲端曲庫清單渲染、防呆模式切換）
 ├── i18n.js             四語介面字串（繁中／英／日／韓）與產品名
 ├── migrate.js          更名搬遷：舊 localStorage 鍵（voiceweaver_web、vw_*）→ sml_*，最早執行

@@ -25,6 +25,10 @@ const DEFAULTS = {
               // 外觀只有兩組選擇（js/appearance.js）：theme light／dark（auto＝還沒選，跟系統）、
               // material liquid（毛玻璃）／flat（不用毛玻璃）；毛玻璃時另有透明度、模糊度滑桿 0–100。
               material: "liquid", glassTransp: 45, glassBlur: 60,
+              // 視覺輔助：standard 一般長輩／colorblind 色盲友善／lowvision 瞎子（極度低視力）
+              vision: "standard",
+              // 觸感回饋（js/feedback.js）：400–2000Hz 中頻提示音、震動；低視力模式會自動打開
+              tapSound: false, haptics: true,
               highContrast: false,    // 高對比（無障礙）：純黑底＋高彩文字
               currentLocationTag: "", // 最近一次定位的地點標籤（圖卡推薦排序的情境加成用）
               // 網頁端聲波比對。**預設關閉。**
@@ -196,6 +200,8 @@ function applyLoaded(d){
   delete state.settings.style; delete state.settings.glassIntro;
   if(state.settings.material === "frost") state.settings.material = "liquid";
   if(state.settings.material !== "flat") state.settings.material = "liquid";
+  // 舊的「高對比模式」勾選＝新的「低視力」
+  if(state.settings.highContrast && state.settings.vision === "standard") state.settings.vision = "lowvision";
   state.apiKeys  = { ...DEFAULTS.apiKeys,  ...(d.apiKeys||{}) };
   state.llmApis  = Array.isArray(d.llmApis) ? d.llmApis : [];
   state.imageApis= Array.isArray(d.imageApis) ? d.imageApis : [];

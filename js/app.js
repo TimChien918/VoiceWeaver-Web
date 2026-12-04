@@ -29,6 +29,7 @@ import "./i18n-ui.js?v=1.7.0";
 // 版面互動與動畫（首頁、導覽指示器、載入動畫…）。只讀 DOM、不碰狀態，拿掉也不影響功能。
 import "./ui.js?v=1.7.0";
 import { applyAppearance, setupAppearance } from "./appearance.js?v=1.7.0";
+import { setupFeedback } from "./feedback.js?v=1.7.0";
 import { applyI18n, t } from "./i18n.js?v=1.7.0";
 import { mountAdminCenter, renderAdminCenter, refreshAdmin, touchDirectory } from "./admin.js?v=1.7.0";
 import { setupVoiceConsent, renderVoiceConsent, requestVoiceConsent, hasVoiceConsent, onVoiceConsentChange } from "./consent.js?v=1.7.0";
@@ -374,6 +375,11 @@ function bindSettings(){
   $("#s_font").addEventListener("input", e=>{ state.settings.font=+e.target.value; $("#fontVal").textContent=e.target.value+"x"; applyTheme(); save(); });
   $("#s_confirmCard")?.addEventListener("change", e=>{ state.settings.confirmCard = e.target.checked; save(); });
   setupAppearance({ state, save, applyTheme });
+  setupFeedback({ state });
+  // 觸感回饋兩個開關
+  const fb = (id, key) => { const el = $(id); if(!el) return; el.checked = !!state.settings[key];
+    el.addEventListener("change", e=>{ state.settings[key] = e.target.checked; save(); }); };
+  fb("#s_tapSound", "tapSound"); fb("#s_haptics", "haptics");
   $("#s_contrast")?.addEventListener("change", e=>{ state.settings.highContrast = e.target.checked; applyTheme(); save(); });
   $("#k_familyPhone")?.addEventListener("input", e=>{ state.settings.familyPhone = e.target.value.trim(); save(); });
   // 使用模式（三段選單在 renderSevModes 內綁 tap）＋重度退出 PIN

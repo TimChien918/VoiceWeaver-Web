@@ -6,6 +6,21 @@
 import { STRINGS } from "./i18n.js?v=1.7.0";
 
 Object.assign(STRINGS, {
+  // ── 視覺輔助與觸感回饋 ──
+  "vis.title": { "zh-TW":"視覺輔助", "en":"Vision assist", "ja":"見え方の補助", "ko":"시각 보조" },
+  "vis.standard": { "zh-TW":"一般", "en":"Standard", "ja":"標準", "ko":"기본" },
+  "vis.colorblind": { "zh-TW":"色盲友善", "en":"Color-blind safe", "ja":"色覚サポート", "ko":"색각 보정" },
+  "vis.lowvision": { "zh-TW":"低視力", "en":"Low vision", "ja":"ロービジョン", "ko":"저시력" },
+  "vis.hint": { "zh-TW":"色盲友善：改用青藍、琥珀橙、紫色，並加上形狀與粗框。低視力：黑底黃白粗框、超大字，自動關閉毛玻璃。",
+                "en":"Color-blind safe: blue-teal, amber and violet, plus shapes and thick outlines. Low vision: black with yellow/white bold borders, extra-large text, glass turned off.",
+                "ja":"色覚サポート：青緑・琥珀・紫に加え、形と太枠で区別。ロービジョン：黒地に黄・白の太枠、特大文字、ガラス効果オフ。",
+                "ko":"색각 보정: 청록·호박·보라색과 모양·굵은 테두리로 구분. 저시력: 검정 바탕에 노랑·흰색 굵은 테두리, 아주 큰 글자, 유리 효과 끔." },
+  "fb.sound": { "zh-TW":"點擊提示音", "en":"Tap sounds", "ja":"タップ音", "ko":"탭 소리" },
+  "fb.soundDesc": { "zh-TW":"柔和的中頻「嗒」聲，音量固定、不刺耳；沒有語音。", "en":"A soft mid-range tick at a fixed, gentle volume. No voice.",
+                    "ja":"やわらかい中音域の音。音量は一定で、音声はありません。", "ko":"부드러운 중음역 소리, 음량 고정, 음성 없음." },
+  "fb.haptics": { "zh-TW":"震動回饋", "en":"Vibration", "ja":"振動フィードバック", "ko":"진동 피드백" },
+  "fb.hapticsDesc": { "zh-TW":"按下時手機輕震一下（支援的 Android 手機）。", "en":"A light buzz when you tap (supported Android phones).",
+                      "ja":"タップ時に軽く振動（対応 Android 端末）。", "ko":"탭할 때 가볍게 진동 (지원되는 Android 기기)." },
   // ── 晶透風格與外觀設定（js/appearance.js）──
   "style.glass": { "zh-TW":"晶透（預設）", "en":"Glass (default)", "ja":"グラス（既定）", "ko":"글래스 (기본)" },
   "blurb.glass": { "zh-TW":"白與黑的極簡留白 · 可調整的玻璃材質，深淺色跟隨設定",
