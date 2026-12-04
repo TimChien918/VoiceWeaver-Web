@@ -1,22 +1,21 @@
 // 外觀：「晶透」風格的材質（Liquid Glass 三段＋透明度／模糊度滑桿）與全域微交互。
 //
 // 設定存在 state.settings（跟 theme 一樣走 store.js 的本機／雲端同步）：
-//   style        "glass"（預設）| "tech" | "cute" | "anime" | "minimal"
-//   theme        "auto" | "light" | "dark"
-//   material     "liquid"（極致液態玻璃）| "frost"（高對比霧面玻璃）| "flat"（完全不透明純色）
-//   glassTransp  0–100：玻璃面板的透明度（%）
-//   glassBlur    0–100：背景模糊度（%），對應 0–48px
+//   theme        "light" | "dark"（"auto"＝使用者還沒選過，跟系統；設定頁只有淺色／深色兩顆）
+//   material     "liquid"（毛玻璃）| "flat"（不用毛玻璃＝完全不透明，同 Apple「降低透明度」）
+//   glassTransp  0–100：毛玻璃的透明度（%），只在 liquid 時有作用
+//   glassBlur    0–100：毛玻璃的模糊度（%），對應 0–48px，只在 liquid 時有作用
+// 沒有其他視覺風格：<html data-style> 永遠是 "glass"。
 //
 // 寫到畫面上的（比賽演示 web-embed 也讀這些，不必 import 這支）：
 //   <html data-style data-theme data-material>，:root 的 --g-alpha（0–1 面板不透明度）與 --g-blur（px）。
 //   window 事件 "vw:appearance"（detail＝下面 snapshot()），內嵌的 iframe 另外收到 postMessage {type:"vw:appearance", …}。
 //   window.VoiceWeaverAppearance = { get, set, subscribe }。
 
-export const MATERIALS = ["liquid", "frost", "flat"];
+export const MATERIALS = ["liquid", "flat"];
 // 切換材質時，兩條滑桿跳到這一段的建議值（使用者之後可以再微調）
 export const MATERIAL_PRESETS = {
   liquid: { glassTransp: 45, glassBlur: 60 },
-  frost:  { glassTransp: 18, glassBlur: 80 },
   flat:   { glassTransp: 0,  glassBlur: 0 },
 };
 const MAX_BLUR_PX = 48;
@@ -35,7 +34,7 @@ function resolvedTheme(){
 export function snapshot(){
   const s = _state?.settings || {};
   return {
-    style: s.style || "glass",
+    style: "glass",
     theme: s.theme || "auto",
     resolvedTheme: resolvedTheme(),
     material: MATERIALS.includes(s.material) ? s.material : "liquid",
@@ -69,7 +68,7 @@ export function applyAppearance(state){
 // 同一個瀏覽器裡開著的其他 VoiceWeaver 分頁／框（例如 preview.html 的手機框與桌面框、比賽演示）
 // 一起換外觀：只同步外觀這幾個欄位，收到的那邊不再轉發。
 const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("vw-appearance") : null;
-const SYNC_KEYS = ["style", "theme", "material", "glassTransp", "glassBlur"];
+const SYNC_KEYS = ["theme", "material", "glassTransp", "glassBlur"];
 function broadcast(){
   if (!bc || !_state) return;
   const s = _state.settings, out = {};
@@ -81,6 +80,7 @@ function broadcast(){
 export function setAppearance(patch = {}){
   if (!_state) return;
   const s = _state.settings;
+  if (patch.material === "frost") patch.material = "liquid";   // 舊值相容
   if (patch.material && MATERIALS.includes(patch.material) && patch.material !== s.material) {
     s.material = patch.material;
     if (!("glassTransp" in patch) && !("glassBlur" in patch)) Object.assign(s, MATERIAL_PRESETS[patch.material]);
@@ -88,7 +88,6 @@ export function setAppearance(patch = {}){
   if ("glassTransp" in patch) s.glassTransp = clamp100(patch.glassTransp);
   if ("glassBlur" in patch) s.glassBlur = clamp100(patch.glassBlur);
   if (patch.theme && ["auto", "light", "dark"].includes(patch.theme)) s.theme = patch.theme;
-  if (patch.style) s.style = patch.style;
   _applyTheme();
   _save();
   broadcast();
@@ -104,6 +103,8 @@ function syncControls(){
   }
   const tr = document.getElementById("s_glassTransp"), bl = document.getElementById("s_glassBlur");
   const flat = a.material === "flat";
+  const sl = document.getElementById("ap_sliders");
+  if (sl) sl.hidden = flat;
   if (tr) { tr.value = a.glassTransp; tr.disabled = flat; paintRange(tr); }
   if (bl) { bl.value = a.glassBlur; bl.disabled = flat; paintRange(bl); }
   const tv = document.getElementById("glassTranspVal"), bv = document.getElementById("glassBlurVal");
@@ -113,7 +114,7 @@ function syncControls(){
   if (th && th.value !== a.theme) th.value = a.theme;
   const tseg = document.getElementById("s_themeSeg");
   if (tseg) {
-    tseg.querySelectorAll("button[data-theme-opt]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.themeOpt === a.theme)));
+    tseg.querySelectorAll("button[data-theme-opt]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.themeOpt === a.resolvedTheme)));
     placePill(tseg);
   }
 }
@@ -184,7 +185,7 @@ export function setupAppearance({ state, save, applyTheme }){
     _applyTheme();
   });
   // 舊的主題下拉與風格下拉（app.js 綁的）改了也要廣播
-  ["s_theme", "s_style"].forEach(id => document.getElementById(id)?.addEventListener("change", () => setTimeout(broadcast, 0)));
+  ["s_theme"].forEach(id => document.getElementById(id)?.addEventListener("change", () => setTimeout(broadcast, 0)));
 
   window.VoiceWeaverAppearance = {
     get: snapshot,

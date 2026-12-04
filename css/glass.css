@@ -6,7 +6,7 @@
 
    三個開關，全部由 js/appearance.js 依「設定 › 偏好」寫到 <html> 上：
      data-theme      light / dark（沒有＝跟隨系統）
-     data-material   liquid（極致液態玻璃）/ frost（高對比霧面玻璃）/ flat（完全不透明純色）
+     data-material   liquid（毛玻璃）/ flat（不用毛玻璃＝完全不透明純色）
      --g-alpha       玻璃面板的不透明度 0–1（設定頁「透明度」滑桿的反向）
      --g-blur        背景模糊半徑 px（設定頁「模糊度」滑桿）
    比賽演示系統（web-embed）讀的也是這幾個屬性，所以設定頁一改、演示畫面就同步。
@@ -107,7 +107,6 @@ html[data-style="glass"][data-theme="dark"]{
 
 /* ── 材質：三段 ──
    liquid：半透明＋重模糊＋高光邊（Liquid Glass）
-   frost ：較不透明、髮絲邊加深、不做彩色折射——文字對比最好的玻璃（給視力退化者）
    flat  ：完全不透明純色（等同 Apple「降低透明度」），沒有模糊、沒有背景色塊 */
 html[data-style="glass"]{
   --surf: color-mix(in oklab, var(--card) calc(var(--g-alpha) * 100%), transparent);
@@ -125,12 +124,6 @@ html[data-style="glass"]{
 html[data-style="glass"][data-theme="dark"]{ --sheen: linear-gradient(165deg, rgb(255 255 255 / .1) 0%, rgb(255 255 255 / 0) 40%); }
 @media (prefers-color-scheme: dark){
   html[data-style="glass"]:not([data-theme="light"]){ --sheen: linear-gradient(165deg, rgb(255 255 255 / .1) 0%, rgb(255 255 255 / 0) 40%); }
-}
-html[data-style="glass"][data-material="frost"]{
-  --g-sat: 1.15; --sheen: none;
-  --g-border: 1px solid color-mix(in oklab, var(--fg) 16%, transparent);
-  --g-inset: inset 0 0 0 .5px color-mix(in oklab, var(--fg) 10%, transparent);
-  --blob-op: .55;
 }
 html[data-style="glass"][data-material="flat"]{
   --surf: var(--card); --surf-strong: var(--card); --g-filter: none; --sheen: none;
@@ -345,7 +338,7 @@ html[data-style="glass"] input[type=range]:disabled{ opacity:.4; cursor:not-allo
 .ap-row .lbl{ margin-bottom:0; }
 .ap-val{ font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent-ink); min-width:3.2em; text-align:right; }
 .ap-hint{ margin:4px 0 0; }
-html:not([data-style="glass"]) .ap-glass-only{ display:none; }
+.ap-sliders[hidden]{ display:none; }
 
 /* ═══════════════ 對話框＝彈簧浮起；右側滑入抽屜（桌機設定子頁） ═══════════════ */
 html[data-style="glass"] .modal{ background:rgb(0 0 0 / .32); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }

@@ -22,8 +22,8 @@ const DEFAULTS = {
               // 預設開——對不識字的使用者，這是發聲前唯一能攔下錯誤的一關。
               confirmCard: true,
               currency: "NTD",        // 自訂金額的預設幣別
-              style: "glass",         // 視覺風格：glass（晶透，預設）／tech／cute／anime／minimal
-              // 晶透風格的材質（js/appearance.js）：liquid 極致液態玻璃／frost 高對比霧面玻璃／flat 完全不透明
+              // 外觀只有兩組選擇（js/appearance.js）：theme light／dark（auto＝還沒選，跟系統）、
+              // material liquid（毛玻璃）／flat（不用毛玻璃）；毛玻璃時另有透明度、模糊度滑桿 0–100。
               material: "liquid", glassTransp: 45, glassBlur: 60,
               highContrast: false,    // 高對比（無障礙）：純黑底＋高彩文字
               currentLocationTag: "", // 最近一次定位的地點標籤（圖卡推薦排序的情境加成用）
@@ -191,12 +191,11 @@ function migrate(d){
 }
 function applyLoaded(d){
   state.settings = { ...DEFAULTS.settings, ...(d.settings||{}) };
-  // 1.7.0：預設風格改成「晶透」。舊版存下來的 "tech" 多半只是當時的預設值，不是使用者挑的，
-  // 所以只換一次（記 glassIntro）；之後使用者在設定改回科技風就照他的。
-  if(!state.settings.glassIntro){
-    if(state.settings.style === "tech") state.settings.style = "glass";
-    state.settings.glassIntro = 1;
-  }
+  // 1.7.0：不再分視覺風格（科技／可愛／動漫／簡約都移除），只剩深淺色＋毛玻璃開關。
+  // 舊資料的 style 一律清掉；舊的「霧面玻璃」併進「毛玻璃」。
+  delete state.settings.style; delete state.settings.glassIntro;
+  if(state.settings.material === "frost") state.settings.material = "liquid";
+  if(state.settings.material !== "flat") state.settings.material = "liquid";
   state.apiKeys  = { ...DEFAULTS.apiKeys,  ...(d.apiKeys||{}) };
   state.llmApis  = Array.isArray(d.llmApis) ? d.llmApis : [];
   state.imageApis= Array.isArray(d.imageApis) ? d.imageApis : [];

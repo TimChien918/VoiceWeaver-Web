@@ -71,27 +71,13 @@ function applyTheme(){
   const t = state.settings.theme;
   if(t==="auto") el.removeAttribute("data-theme");
   else el.setAttribute("data-theme", t);
-  // 視覺風格（科技／可愛／動漫／簡約，同 App）。
-  // 科技風＝不覆寫顏色，深淺完全由上面的 theme 決定（跟隨系統／淺色／深色都有效）。
-  // 其餘三種本身就綁定了深淺（可愛與簡約是淺色、動漫是深色），套用時才移除
-  // data-theme，避免深淺設定跟風格互相打架。
-  // 晶透（glass）跟科技風一樣不綁深淺：淺色／深色／跟隨系統都照 theme 走。
-  const style = state.settings.style || "glass";
-  if(style === "tech"){
-    el.removeAttribute("data-style");
-  }else if(style === "glass"){
-    el.setAttribute("data-style", "glass");
-  }else{
-    el.setAttribute("data-style", style);
-    el.removeAttribute("data-theme");
-  }
+  // 只有一種外觀（晶透）：深淺色＋毛玻璃開關。舊版的科技／可愛／動漫／簡約風格已移除。
+  el.setAttribute("data-style", "glass");
   // 高對比是無障礙保底，壓過任何風格
   if(state.settings.highContrast) el.setAttribute("data-contrast","high");
   else el.removeAttribute("data-contrast");
   el.style.setProperty("--font", (state.settings.font||1)+"rem");
   applyAppearance(state);   // 材質＋透明度／模糊度，並通知演示系統（vw:appearance）
-  const blurb = $("#styleBlurb");
-  if(blurb) blurb.textContent = t2("blurb."+style);
 }
 // applyTheme 在 t() 之前就會被呼叫（初始化順序），包一層避免未定義時炸掉
 function t2(k){ try{ return t(k); }catch{ return ""; } }
@@ -134,7 +120,6 @@ function fillSettings(){
   $("#s_rate").value = state.settings.rate; $("#rateVal").textContent = state.settings.rate+"x";
   $("#s_font").value = state.settings.font; $("#fontVal").textContent = state.settings.font+"x";
   if($("#s_confirmCard")) $("#s_confirmCard").checked = state.settings.confirmCard !== false;
-  if($("#s_style")) $("#s_style").value = state.settings.style || "glass";
   if($("#s_contrast")) $("#s_contrast").checked = !!state.settings.highContrast;
   if($("#k_familyPhone")) $("#k_familyPhone").value = state.settings.familyPhone || "";
   // 使用模式（依嚴重程度）三段選單 + 重度退出 PIN
@@ -388,7 +373,6 @@ function bindSettings(){
   $("#s_rate").addEventListener("input", e=>{ state.settings.rate=+e.target.value; $("#rateVal").textContent=e.target.value+"x"; save(); });
   $("#s_font").addEventListener("input", e=>{ state.settings.font=+e.target.value; $("#fontVal").textContent=e.target.value+"x"; applyTheme(); save(); });
   $("#s_confirmCard")?.addEventListener("change", e=>{ state.settings.confirmCard = e.target.checked; save(); });
-  $("#s_style")?.addEventListener("change", e=>{ state.settings.style = e.target.value; applyTheme(); save(); });
   setupAppearance({ state, save, applyTheme });
   $("#s_contrast")?.addEventListener("change", e=>{ state.settings.highContrast = e.target.checked; applyTheme(); save(); });
   $("#k_familyPhone")?.addEventListener("input", e=>{ state.settings.familyPhone = e.target.value.trim(); save(); });
