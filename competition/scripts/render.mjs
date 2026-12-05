@@ -175,9 +175,9 @@ async function renderAudio(browser, file, film = false) {
 }
 // Loudness master (lemo-opuscar TECHNIQUE §6): two-pass EBU R128 loudnorm to −14 LUFS, true peak −1 dBTP.
 function loudnorm(src, dst) {
-  const m = spawnSync(FFMPEG, ['-hide_banner', '-i', src, '-af', 'loudnorm=I=-14:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' });
+  const m = spawnSync(FFMPEG, ['-hide_banner', '-i', src, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' });
   const j = JSON.parse(m.stderr.slice(m.stderr.lastIndexOf('{'), m.stderr.lastIndexOf('}') + 1));
-  const af = `loudnorm=I=-14:TP=-1:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`;
+  const af = `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`;
   const r = spawnSync(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', src, '-af', af, '-ar', '48000', '-c:a', 'pcm_s16le', dst], { stdio: 'inherit' });
   if (r.status !== 0) throw new Error('loudnorm failed');
   return j;
@@ -188,8 +188,8 @@ function blenderFrames() {
   if (!existsSync(script) || flag('no-blender')) return '';
   const r = spawnSync(process.execPath, [script, MASTER ? '--master' : '--preview'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
   const dir = (r.stdout || '').trim().split('\n').pop();
-  if (r.status !== 0 || !dir || !existsSync(join(dir, 'opening'))) { console.warn('  ⚠ Blender 3D 影格無法產生，片頭片尾改用 CSS 3D 版本'); return ''; }
-  return relative(join(OUT, 'web-embed'), dir).split('\\').join('/');
+  if (r.status !== 0 || !dir || !existsSync(join(OUT, 'web-embed', dir, 'opening'))) { console.warn('  ⚠ Blender 3D 影格無法產生，片頭片尾改用 CSS 3D 版本'); return ''; }
+  return dir.split('\\').join('/');
 }
 
 function cut(src, dst, a, b, withAudio = true) {

@@ -85,13 +85,19 @@ for (const p of peaks) {
   ff(['-ss', String(a), '-i', VIDEO, '-frames:v', '1', '-vf', `scale=480:-2${hasDrawtext ? ',' + st : ''},tile=6x1:padding=4:color=white`, '-q:v', '3', join(DIR, `B_peak_${fmtT(p.t)}s.jpg`)]);
 }
 check('B', '畫面變化最大的 12 個位置逐格精抽', true, peaks.map((p) => `${p.t.toFixed(2)}s`).join('、'));
-// flicker = an isolated one-frame spike (both neighbours calm)
-const flick = [];
-for (let i = 1; i < series.length - 1; i++) {
-  const { d } = series[i], n = Math.max(series[i - 1].d, series[i + 1].d);
-  if (d > 6 && d > n * 4) flick.push(series[i].t);
+// flicker = A-B-A: one frame that differs from both neighbours while they match each other (it jumps and jumps back)
+// jump    = an unplanned one-frame step (a hard cut where the film should move smoothly); planned cuts such as the
+//           camera-shutter flash are declared by the scenes (static cuts = [local seconds])
+const flick = [], jumps = [];
+const SC = await import(pathToFileURL(join(ROOT, 'competition', 'src', 'embed', 'scenes', 'cuts.js')).href);
+const planned = FILM.SHOTS.filter((x) => x.scene).flatMap((x) => (SC.CUTS[x.scene] || []).map((c) => x.t0 + c));
+for (let i = 1; i < series.length - 2; i++) {
+  const d = series[i].d, prev = series[i - 1].d, next = series[i + 1].d, after = series[i + 2].d;
+  if (d > 4 && next > 0.6 * d && Math.max(prev, after) < d / 4) flick.push(series[i].t);
+  if (d > 10 && d > 4 * Math.max(prev, next) && !planned.some((c) => Math.abs(c - series[i].t) < 0.2)) jumps.push(series[i].t);
 }
-check('B', '沒有單格閃爍', flick.length === 0, flick.length ? `疑似閃爍：${flick.map((t) => t.toFixed(2) + 's').join('、')}` : '');
+check('B', '沒有單格閃爍（A-B-A）', flick.length === 0, flick.length ? `疑似閃爍：${flick.map((t) => t.toFixed(2) + 's').join('、')}` : '');
+check('B', '沒有非預期的突跳（轉場與 3D→2D 都是連續的）', jumps.length === 0, jumps.length ? `突跳：${jumps.map((t) => t.toFixed(2) + 's').join('、')}` : `預期的快門閃光：${planned.map((t) => t.toFixed(1) + 's').join('、') || '無'}`);
 
 // ── C ──
 console.log('C 關鍵檢核');

@@ -95,7 +95,7 @@ export class FilmView {
   // Diagonal wipe left → right; two teal and two amber threads weave along the moving edge.
   wipe(el, e, p) {
     const W = this.W, H = this.H, slant = H * 0.36, pad = Math.max(W, H) * 0.06;
-    const x = -slant - pad + e * (W + slant + pad * 2);           // edge x at the top
+    const x = -pad + e * (W + slant + pad * 2);       // e=0: fully outgoing · e=1: the slanted edge has cleared the frame           // edge x at the top
     css(el, 'clipPath', `polygon(-10px -10px, ${f(x, 2)}px -10px, ${f(x - slant, 2)}px ${H + 10}px, -10px ${H + 10}px)`);
     css(this.weave, 'visibility', 'inherit');
     const sw = Math.max(W, H) / 1920;

@@ -42,6 +42,20 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'
 sc.cycles.device = 'CPU'
+# GPU when available (env BLENDER_DEVICE=METAL on Apple silicon, CUDA/OPTIX elsewhere); CPU otherwise
+_dev = os.environ.get('BLENDER_DEVICE', '').upper()
+if _dev in ('METAL', 'CUDA', 'OPTIX', 'HIP', 'ONEAPI'):
+    try:
+        _cp = bpy.context.preferences.addons['cycles'].preferences
+        _cp.compute_device_type = _dev
+        _cp.get_devices()
+        for _d in _cp.devices:
+            _d.use = _d.type == _dev
+        if any(_d.use for _d in _cp.devices):
+            sc.cycles.device = 'GPU'
+            print(f'  Cycles GPU: {_dev}', flush=True)
+    except Exception as _e:
+        print(f'  GPU {_dev} unavailable, using CPU: {_e}', flush=True)
 sc.cycles.samples = args.samples
 sc.cycles.use_adaptive_sampling = True
 sc.cycles.adaptive_threshold = 0.03

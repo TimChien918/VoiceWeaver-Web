@@ -48,7 +48,7 @@ export function shotAt(T) {
 }
 // Demo clock at film time T (holds during scenes)
 export function demoTime(T) {
-  let d = 0;
+  let d = SHOTS.find((s) => s.demo).demo[0]; // before the first demo shot: its first frame
   for (const s of SHOTS) {
     if (T < s.t0) break;
     if (s.demo) d = Math.min(s.demo[1], s.demo[0] + (T - s.t0));
