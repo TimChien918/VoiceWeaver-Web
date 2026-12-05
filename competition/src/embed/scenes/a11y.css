@@ -1,0 +1,68 @@
+/* 無障礙 scene — follows the tokens, so 低視力 turns it black / white / #FFE600 with 3px borders */
+.scn-a11y .ay-amb { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: calc(min(1, var(--transp) * 2.2) * (1 - var(--lv))); }
+.scn-a11y .ay-amb i { position: absolute; display: block; border-radius: 50%; filter: blur(90px); }
+.scn-a11y .ay-amb i:nth-child(1) { left: -160px; top: -140px; width: 720px; height: 620px; background: var(--amb1); }
+.scn-a11y .ay-amb i:nth-child(2) { right: -180px; top: 120px; width: 720px; height: 600px; background: var(--amb2); }
+.scn-a11y .ay-amb i:nth-child(3) { left: 560px; bottom: -340px; width: 820px; height: 520px; background: var(--amb3); }
+.scn-a11y.port .ay-amb i:nth-child(3) { left: 80px; bottom: -220px; }
+
+.scn-a11y .glass { position: absolute; border-radius: 34px; }
+.scn-a11y .mono { font-family: var(--mono); }
+
+/* huge-type rows */
+.ay-row { display: flex; align-items: center; gap: 34px; padding: 0 40px; }
+.ay-ic { flex: none; width: 128px; height: 128px; border-radius: 36px; display: grid; place-items: center; background: color-mix(in oklab, var(--accent) 12%, transparent); color: var(--accent-text); }
+.port .ay-ic { width: 150px; height: 150px; border-radius: 42px; }
+.ay-w { font-size: calc(72px + var(--lv) * 20px); font-weight: 800; letter-spacing: .04em; line-height: 1; }
+.port .ay-w { font-size: calc(84px + var(--lv) * 20px); }
+.ay-num { margin-left: auto; font-size: 34px; color: var(--muted); font-weight: 600; }
+.ay-badge { position: absolute; right: 30px; top: 50%; margin-top: -30px; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); opacity: 0; transform: scale(.5); }
+.ay-row.on .ay-badge { opacity: 1; transform: none; }
+.ay-row.on .ay-num { opacity: 0; }
+.ay-row.on { background-color: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
+
+/* thick focus ring (the single amber focus; #FFE600 in 低視力) */
+.ay-focus { position: absolute; border-radius: 44px; border: 9px solid var(--gold); box-shadow: 0 0 0 6px color-mix(in oklab, var(--gold) 28%, transparent), 0 16px 40px color-mix(in oklab, var(--gold) 30%, transparent); pointer-events: none; z-index: 5; }
+
+/* aria-live announcement */
+.ay-ann { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 40px; }
+.ay-code { font-size: 22px; color: var(--muted); letter-spacing: .02em; }
+.port .ay-code { font-size: 30px; }
+.ay-ann-row { display: flex; align-items: center; gap: 22px; min-height: 64px; }
+.ay-ann-ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklab, var(--accent) 14%, transparent); color: var(--accent-text); flex: none; }
+.port .ay-ann-ic { width: 84px; height: 84px; }
+.ay-ann-t { font-size: 46px; font-weight: 750; }
+.port .ay-ann-t { font-size: 58px; }
+.ay-ann.done .ay-ann-ic { background: var(--accent); color: var(--accent-ink); }
+
+/* labels */
+.ay-lbl { position: absolute; left: 30px; top: 22px; display: flex; align-items: center; gap: 10px; font-size: 26px; color: var(--muted); }
+.port .ay-lbl { font-size: 34px; left: 36px; top: 28px; }
+.ay-lbl b { font-weight: 700; }
+
+/* haptic lane */
+.ay-phone { position: absolute; left: 40px; top: 50%; margin-top: -10px; width: 72px; height: 90px; display: grid; place-items: center; color: var(--ink); }
+.ay-hap-svg { position: absolute; left: 130px; top: 54px; overflow: visible; }
+.port .ay-hap-svg { top: 70px; }
+.ay-axis { stroke: var(--hair); stroke-width: 2; }
+.ay-bar { fill: color-mix(in oklab, var(--accent) 28%, transparent); }
+.ay-bar.lit { fill: var(--accent); }
+.ay-play { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+
+/* plots */
+.ay-card { overflow: hidden; }
+.ay-plotwrap { position: absolute; left: 31px; top: 74px; }
+.port .ay-plotwrap { top: 90px; }
+.ay-plot { overflow: visible; display: block; }
+.ay-curve { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.ay-fill { fill: color-mix(in oklab, var(--accent) 12%, transparent); }
+.ay-band { fill: color-mix(in oklab, var(--accent) 9%, transparent); stroke: color-mix(in oklab, var(--accent) 40%, transparent); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.ay-unity { stroke: var(--hair); stroke-width: 2; stroke-dasharray: 6 8; }
+.ay-thr { stroke: color-mix(in oklab, var(--ink) 35%, transparent); stroke-width: 2; stroke-dasharray: 4 6; }
+.ay-dot { fill: var(--solid); stroke: var(--accent); stroke-width: 5; }
+.ay-tick, .ay-thrlbl, .ay-bandlbl, .ay-ratio { position: absolute; bottom: 14px; transform: translateX(-50%); font-size: 20px; color: var(--muted); white-space: nowrap; }
+.port .ay-tick, .port .ay-thrlbl, .port .ay-bandlbl, .port .ay-ratio { font-size: 26px; }
+.ay-bandlbl { bottom: auto; top: 26px; transform: none; left: auto !important; right: 30px; color: var(--accent-text); font-weight: 700; }
+.ay-thrlbl { color: var(--ink); }
+.ay-ratio { bottom: auto; top: 24px; left: auto; right: 30px; transform: none; font-size: 30px; font-weight: 700; color: var(--accent-text); }
+.port .ay-ratio { font-size: 36px; }

@@ -1,0 +1,26 @@
+.cl-tag { position: absolute; left: 0; right: 0; top: 0; margin: 0; text-align: center; font-size: 72px; font-weight: 600; color: var(--ink); letter-spacing: .05em; transform-origin: 50% 50%; }
+.port .cl-tag { font-size: 64px; padding: 0 60px; line-height: 1.4; }
+.cl-tag > span { display: inline-block; }
+.cl-logos { position: absolute; left: 50%; top: 350px; display: flex; align-items: center; gap: 64px; }
+.port .cl-logos { top: 640px; flex-direction: column; gap: 48px; }
+.cl-l1 { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cl-l1 em { font-style: normal; font-size: 24px; color: var(--muted); letter-spacing: .1em; }
+.cl-appicon { width: 172px; height: 172px; border-radius: 40px; box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--ink) 45%, transparent); }
+.cl-div { width: 2px; height: 170px; background: var(--hair); }
+.port .cl-div { width: 220px; height: 2px; }
+.cl-l2 { display: flex; align-items: center; gap: 30px; }
+.port .cl-l2 { flex-direction: column; gap: 20px; }
+.cl-mark { width: 230px; height: auto; }
+.cl-word { display: flex; flex-direction: column; gap: 4px; }
+.port .cl-word { align-items: center; }
+.cl-word b { font-size: 84px; font-weight: 700; color: var(--ink); line-height: 1; }
+.cl-word span { font-size: 54px; font-weight: 600; color: var(--accent-text); }
+.cl-card { position: absolute; left: 0; right: 0; bottom: 120px; display: flex; justify-content: center; gap: 24px; }
+.port .cl-card { bottom: 170px; flex-wrap: wrap; padding: 0 60px; gap: 28px; }
+.cl-metric { position: relative; width: 300px; height: 210px; border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.port .cl-metric { width: 440px; height: 240px; }
+.cl-m-ic { color: var(--accent-text); }
+.cl-metric b { font-size: 50px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.cl-metric b small { font-size: 26px; font-weight: 600; margin-left: 4px; color: var(--muted); }
+.cl-metric em { font-style: normal; font-size: 26px; color: var(--muted); }
+.cl-black { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }

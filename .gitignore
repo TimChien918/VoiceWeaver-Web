@@ -14,3 +14,10 @@ tools/publish-shared-keys.mjs
 # 識別名改成 sml_／speakmylife 之前的舊檔名：開發者電腦上可能還留著，照樣不能進版控。
 tools/vw_admin.py
 .voiceweaver_admin.json
+
+# 比賽演示系統：算圖產出的影片很大（4K ProRes 一分鐘就好幾 GB），留在算圖的電腦上，不進版控。
+competition-deliverables/**/*.mp4
+competition-deliverables/**/*.mov
+competition-deliverables/preview/
+competition-deliverables/.cache/
+competition-deliverables/checks/

@@ -1,0 +1,120 @@
+/* garden-skills · 比賽演示與無障礙教學系統
+   Every moving value is written by render(t); nothing here uses CSS transitions or keyframes,
+   so frames are deterministic for the 4K renderer. Colours are oklch (Display-P3 capable). */
+
+:root {
+  --dk: 0;          /* 0 = light, 1 = dark (springs between) */
+  --transp: 0.62;   /* glass transparency 0..1 (0 = Pure Flat) */
+  --blur: 0.65;     /* glass blur 0..1 */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+
+  --cb: 0;          /* 0..1 視覺輔助 › 色盲友善 */
+  --lv: 0;          /* 0..1 視覺輔助 › 低視力 (black, white, #ffe600, thick borders, no glass) */
+  --dkp: calc(var(--dk) * 100%);
+  --cbp: calc(var(--cb) * 100%);
+  --lvp: calc(var(--lv) * 100%);
+  /* VoiceWeaver tokens (App js/appearance.js): Garden Teal + Warm Amber, WCAG AA in both themes */
+  --bg: color-mix(in oklab, color-mix(in oklch, oklch(0.972 0.007 85), #000000 var(--dkp)), #000000 var(--lvp));
+  --bg2: color-mix(in oklab, color-mix(in oklch, oklch(0.948 0.009 85), oklch(0.18 0.004 230) var(--dkp)), #000000 var(--lvp));
+  --ink: color-mix(in oklab, color-mix(in oklch, oklch(0.26 0.012 230), oklch(0.945 0.006 85) var(--dkp)), #FFFFFF var(--lvp));
+  --muted: color-mix(in oklab, color-mix(in oklch, oklch(0.48 0.012 230), oklch(0.74 0.01 230) var(--dkp)), #F2F2F2 var(--lvp));
+  --hair: color-mix(in oklab, color-mix(in oklch, oklch(0.885 0.01 85), oklch(0.31 0.006 230) var(--dkp)), #FFFFFF var(--lvp));
+  --solid: color-mix(in oklab, color-mix(in oklch, oklch(0.991 0.004 85), oklch(0.225 0.004 230) var(--dkp)), #000000 var(--lvp));
+  --solid2: color-mix(in oklab, color-mix(in oklch, oklch(0.958 0.006 85), oklch(0.27 0.004 230) var(--dkp)), #000000 var(--lvp));
+  --sil: color-mix(in oklab, color-mix(in oklab, #000000, #FFFFFF calc(min(1, var(--dk) * 1.25) * 100%)), #FFFFFF calc(min(1, var(--lv) * 1.25) * 100%));  /* pure #000 / #FFF once settled */
+  --accent-n: color-mix(in oklch, oklch(0.5 0.075 195), oklch(0.71 0.08 190) var(--dkp));
+  --accent-c: color-mix(in oklch, oklch(0.49 0.09 225), oklch(0.72 0.09 225) var(--dkp));
+  --accent: color-mix(in oklab, color-mix(in oklch, var(--accent-n), var(--accent-c) var(--cbp)), #FFE600 var(--lvp));
+  --accent-text: color-mix(in oklab, color-mix(in oklch, color-mix(in oklch, oklch(0.42 0.065 205), oklch(0.78 0.08 190) var(--dkp)), color-mix(in oklch, oklch(0.43 0.09 228), oklch(0.78 0.09 225) var(--dkp)) var(--cbp)), #FFE600 var(--lvp));
+  --accent-ink: color-mix(in oklab, color-mix(in oklch, #FFFFFF, oklch(0.2 0.03 200) var(--dkp)), #000000 var(--lvp));
+  --gold: color-mix(in oklab, color-mix(in oklch, color-mix(in oklch, oklch(0.8 0.135 72), oklch(0.81 0.13 72) var(--dkp)), oklch(0.77 0.15 62) var(--cbp)), #FFE600 var(--lvp));
+  --on-gold: color-mix(in oklab, color-mix(in oklch, oklch(0.28 0.05 60), oklch(0.24 0.04 60) var(--dkp)), #000000 var(--lvp));
+  --gold-text: color-mix(in oklab, color-mix(in oklch, color-mix(in oklch, oklch(0.55 0.12 65), oklch(0.85 0.12 75) var(--dkp)), oklch(0.55 0.15 55) var(--cbp)), #FFE600 var(--lvp));
+  --violet: color-mix(in oklch, oklch(0.56 0.19 295), oklch(0.76 0.13 295) var(--dkp));
+  --green: color-mix(in oklab, color-mix(in oklch, oklch(0.62 0.13 175), oklch(0.5 0.15 255) var(--cbp)), #FFE600 var(--lvp));
+  --green-text: color-mix(in oklab, color-mix(in oklch, color-mix(in oklch, oklch(0.47 0.09 185), oklch(0.78 0.1 180) var(--dkp)), color-mix(in oklch, oklch(0.5 0.15 255), oklch(0.76 0.12 255) var(--dkp)) var(--cbp)), #FFE600 var(--lvp));
+  --danger: color-mix(in oklab, color-mix(in oklch, color-mix(in oklch, oklch(0.53 0.19 27), oklch(0.67 0.19 27) var(--dkp)), color-mix(in oklch, oklch(0.55 0.18 42), oklch(0.7 0.17 42) var(--dkp)) var(--cbp)), #FFFFFF var(--lvp));
+  --amb1: color-mix(in oklch, oklch(0.8 0.13 190), oklch(0.42 0.1 195) var(--dkp));
+  --amb2: color-mix(in oklch, oklch(0.85 0.14 72), oklch(0.48 0.11 62) var(--dkp));
+  --amb3: color-mix(in oklch, oklch(0.8 0.11 225), oklch(0.4 0.1 235) var(--dkp));
+  --hc: calc(min(1, var(--lv) * 1.25) * 3px);   /* 低視力 3px white borders (full width before the fade ends) */
+  --tp: calc(var(--transp) * 100%);
+  /* same mapping as the App (appearance.js): panel opacity = 1 − 透明度 */
+  --surface: color-mix(in oklab, var(--solid) calc(100% - var(--transp) * 100%), transparent);
+  --surface-strong: color-mix(in oklab, var(--solid) calc(100% - var(--transp) * 70%), transparent);
+  --edge: color-mix(in oklab, var(--hair) calc(100% - var(--transp) * 100%), color-mix(in oklab, #FFFFFF, #FFFFFF26 var(--dkp)));
+  /* Apple material: real backdrop blur (0–48px like the App), 180% saturation, white hairline rim */
+  --glass-filter: blur(calc(var(--blur) * 48px)) saturate(calc(1 + min(1, var(--transp) * 4) * 0.8));
+  --pill: color-mix(in oklab, var(--solid) calc(100% - var(--transp) * 25%), transparent);
+  --seg: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+@supports not (color: color-mix(in oklab, red, blue)) {
+  :root { --bg: #fff; --bg2: #F5F5F7; --ink: #1D1D1F; --muted: #6E6E73; --hair: #D2D2D7; --solid: #fff; --solid2: #F5F5F7; --sil: #000; --accent: #2f6f5e; --accent-text: #2a6553; --gold: #f2b84b; --surface: rgba(255,255,255,.8); --surface-strong: #fff; --edge: #D2D2D7; --pill: #fff; --seg: rgba(0,0,0,.06); }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
+body.transparent { background: transparent; }
+.ic { display: block; flex: none; }
+img { display: block; user-select: none; -webkit-user-drag: none; }
+.mono { font-family: var(--mono); }
+
+/* Glass: one surface, its look set entirely by --transp / --blur */
+.glass {
+  position: absolute;
+  background-color: var(--surface);
+  background-image: linear-gradient(165deg, color-mix(in oklab, #FFFFFF calc(var(--transp) * 55% * (1 - var(--dk) * 0.75)), transparent) 0%, transparent 44%);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--edge);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, #FFFFFF calc(var(--transp) * 85% * (1 - var(--dk) * 0.8)), transparent), 0 calc(var(--transp) * 22px) calc(var(--transp) * 60px) color-mix(in oklab, #1a2440 calc(var(--transp) * 16% + var(--dk) * 30%), transparent);
+}
+.glass::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(180deg, #FFFFFFF2, #FFFFFF40 28%, #FFFFFF1A 70%, #FFFFFF80);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: calc(var(--transp) * (1 - var(--dk) * 0.6));
+}
+.amb { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: calc(min(1, var(--transp) * 2.2) * (1 - var(--lv))); }
+.amb i { position: absolute; display: block; border-radius: 50%; filter: blur(80px); }
+
+
+/* ───────── Touch guidance ───────── */
+.touch { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 40; }
+.touch .dot { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; background: color-mix(in oklab, var(--accent) 26%, transparent); border: 4px solid var(--accent); box-shadow: 0 0 0 6px color-mix(in oklab, var(--bg) 70%, transparent); }
+.touch .ring { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--accent); }
+.touch .guide { position: absolute; left: -32px; top: -150px; width: 64px; height: 84px; color: var(--accent); display: grid; place-items: center; }
+.touch .guide .ic { filter: drop-shadow(0 2px 0 var(--bg)) drop-shadow(0 -2px 0 var(--bg)) drop-shadow(2px 0 0 var(--bg)) drop-shadow(-2px 0 0 var(--bg)); }
+
+/* ───────── Live player chrome (never in renders) ───────── */
+.player { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 100; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 999px; width: min(720px, calc(100vw - 24px)); color: #fff; background: rgba(28,28,30,.62); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); border: 1px solid rgba(255,255,255,.16); font-size: 13px; transition: opacity .35s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
+.player.hide { opacity: 0; transform: translate(-50%, 14px); pointer-events: none; }
+.player button { all: unset; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; transition: transform .18s cubic-bezier(.3,1.4,.5,1), background-color .2s; }
+.player button:hover { background: rgba(255,255,255,.12); transform: scale(1.06); }
+.player button:active { transform: scale(.95); }
+.player button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.player .time { font-variant-numeric: tabular-nums; opacity: .8; min-width: 88px; text-align: center; }
+.player input[type=range] { flex: 1; min-width: 60px; accent-color: #fff; height: 28px; }
+.player .gl { display: flex; align-items: center; gap: 6px; flex: 0 0 132px; }
+.player .gl input { flex: 1; }
+@media (max-width: 560px) { .player .gl { display: none; } .player .time { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .player { transition: none; } }
+.player .cast { position: relative; }
+.player .cast-tag { position: absolute; right: 3px; bottom: 3px; font: 700 9px/1 var(--font); font-style: normal; background: #fff; color: #000; border-radius: 4px; padding: 1px 3px; }
+html:has(body.transparent) { background: transparent; }
+
+/* ───────── 視覺輔助 ───────── */
+/* 低視力: 3px white borders on every surface and control (outline keeps layout fixed while it animates) */
+.glass, .tile, .seg, .primary-btn, .speak-btn, .ghost-btn, .set-row, .day-row, .cand, .aac-card, .rehab-row, .icon-btn {
+  outline: var(--hc) solid color-mix(in oklab, transparent, #FFFFFF var(--lvp)); outline-offset: calc(var(--hc) * -1);
+}
+/* 色盲友善 / 低視力: selection is never colour alone — a ✓ badge and a thicker ring */
+.seg .opt.on::after, .tile.on::after {
+  content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; pointer-events: none;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 15px no-repeat;
+  opacity: max(var(--cb), var(--lv)); transform: scale(calc(0.6 + max(var(--cb), var(--lv)) * 0.4));
+}
+.seg .opt.on::after { right: 2px; top: -6px; width: 20px; height: 20px; background-size: 13px; box-shadow: 0 0 0 2px var(--bg); }
+.tile.on::after { right: 12px; top: 12px; }
+:root[data-vision="lowvision"] .seg .opt.on::after, :root[data-vision="lowvision"] .tile.on::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }

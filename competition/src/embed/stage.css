@@ -1,0 +1,74 @@
+/* Stage / close-up / phone views (fixed design boxes, scaled as a whole by the player). */
+.view { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; background: var(--bg); }
+.view.stage, .view.closeup, .view.mix { width: 1920px; height: 1080px; }
+.view.mix > .view { left: 0; top: 0; }
+.view.closeup, .view.mix > .view.stage { transform-origin: 50% 50%; }
+.view.phonev { width: 412px; height: 934px; background: var(--bg2); }
+.view.phonev.framed { background: transparent; }
+body.transparent .view { background: transparent; }
+
+.fig { position: absolute; color: var(--sil); overflow: visible; }
+.cast { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+
+.st-floor { position: absolute; left: 40px; right: 40px; top: 1047px; height: 1px; background: linear-gradient(90deg, transparent, var(--hair) 12%, var(--hair) 88%, transparent); }
+.st-brand { position: absolute; left: 56px; top: 34px; display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
+.st-brand .ic { color: var(--accent); }
+
+.st-display { position: absolute; left: 470px; top: 230px; width: 980px; height: 560px; border-radius: 22px; padding: 10px; background: color-mix(in oklab, #0B0B0C, #2A2A2C var(--dkp)); box-shadow: 0 0 0 1px color-mix(in oklab, #00000022, #FFFFFF24 var(--dkp)), 0 40px 90px -30px color-mix(in oklab, #1a2440 34%, transparent), 0 12px 30px -12px #00000040; transform-origin: 0 0; }
+.st-screen { position: relative; width: 960px; height: 540px; border-radius: 13px; overflow: hidden; background: var(--bg2); isolation: isolate; }
+.st-screen .web { transform: scale(0.75); transform-origin: 0 0; }
+/* 55" presentation display on a floor stand: a slim pole runs out of frame (real-world scale next to the people) */
+.st-chin { position: absolute; left: 50%; top: 100%; width: 34px; height: 420px; transform: translateX(-50%); background: linear-gradient(180deg, color-mix(in oklab, #C9CACE, #3A3A3C var(--dkp)), color-mix(in oklab, #E8E8EC, #2A2A2C var(--dkp))); z-index: -1; }
+.st-chin::after { content: none; }
+
+/* Chapter marker */
+.chap { position: absolute; pointer-events: none; color: var(--ink); }
+.chap.big { left: 0; right: 0; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.ch-stack { position: relative; width: 420px; height: 96px; }
+.ch-item { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 20px; }
+.chap.big .ch-disc { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--accent); box-shadow: 0 0 0 1px var(--hair), 0 10px 30px -12px #0000002e; }
+.chap.big .ch-label { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; }
+.ch-dots { display: flex; gap: 12px; align-items: center; }
+.ch-dots i { position: relative; display: block; height: 14px; width: 14px; border-radius: 7px; background: var(--hair); overflow: hidden; }
+.ch-dots b { position: absolute; inset: 0; background: var(--accent); border-radius: inherit; }
+.chap.pill { left: 64px; top: 56px; display: flex; align-items: center; gap: 18px; }
+.chap.pill .ch-stack { width: 260px; height: 64px; }
+.chap.pill .ch-item { justify-content: flex-start; gap: 14px; }
+.chap.pill .ch-disc { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--accent); box-shadow: 0 0 0 1px var(--hair); }
+.chap.pill .ch-label { font-size: 30px; font-weight: 700; }
+.chap.pill .ch-dots { position: absolute; left: 0; top: 84px; }
+
+/* Close-up backdrop */
+.cu-amb { position: absolute; inset: 0; overflow: hidden; opacity: calc(0.35 + var(--transp) * 0.65); }
+.cu-amb i { position: absolute; border-radius: 50%; filter: blur(120px); }
+.cu-amb i:nth-child(1) { left: 520px; top: 80px; width: 520px; height: 520px; background: var(--amb1); }
+.cu-amb i:nth-child(2) { left: 900px; top: 520px; width: 520px; height: 460px; background: var(--amb2); }
+
+/* ROG Phone 5s — 20.4:9, 10px side bezels, equal 24px top/bottom bezels, no punch-hole */
+.phone { position: absolute; border-radius: 52px; padding: 24px 10px; background: #0A0A0B; box-shadow: 0 0 0 2px #2A2B2F, 0 0 0 3.5px #5A5C63, 0 0 0 5px #1B1C1F, 0 50px 100px -30px #00000066, 0 18px 40px -16px #00000055; }
+.ph-screen { position: relative; overflow: hidden; border-radius: 30px; background: var(--bg2); isolation: isolate; }
+.ph-screen .app { position: absolute; left: 0; top: 0; width: 412px; height: 934px; transform-origin: 0 0; }
+.ph-bezel { position: absolute; left: 0; right: 0; height: 24px; display: flex; align-items: center; justify-content: center; }
+.ph-bezel.top { top: 0; } .ph-bezel.bot { bottom: 0; }
+.ph-bezel .slit { width: 64px; height: 4px; border-radius: 2px; background: #1E1F23; box-shadow: inset 0 1px 1px #000; }
+.ph-bezel .cam { position: absolute; right: 26%; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #3B4A6B, #0A0C12 60%); box-shadow: 0 0 0 1.5px #16171A; }
+.ph-key { position: absolute; right: -6px; width: 4px; border-radius: 0 2px 2px 0; background: #3A3B40; }
+.ph-key.k1 { top: 22%; height: 9%; } .ph-key.k2 { top: 35%; height: 6%; }
+
+.touch .ring.soft { border-width: 3px; }
+.view.uiweb { width: 1280px; height: 720px; background: var(--bg2); }
+.view.uiweb.framed { background: transparent; }
+.view.uiweb.framed .web { border-radius: 30px; }
+
+/* Brand assets (VoiceWeaver mark + App icon) */
+.brand-mark { display: block; object-fit: contain; }
+.st-brand em { font-style: normal; font-weight: 600; font-size: 20px; color: var(--muted); letter-spacing: 0.04em; }
+.ch-disc:has(.app-icon) { background: none !important; border-radius: 24% !important; overflow: hidden; box-shadow: 0 0 0 1px var(--hair), 0 14px 34px -14px #00000040 !important; }
+.ch-disc .app-icon { width: 100%; height: 100%; display: block; }
+
+/* specular sweep across the glass of the display while it swings in 3D (0 when flat) */
+.st-glare { position: absolute; inset: 10px; border-radius: 13px; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(105deg, transparent 30%, #FFFFFF66 46%, #FFFFFF1A 54%, transparent 70%) 50% 0 / 220% 100% no-repeat; }
+/* 分層素材 (ProRes 4444): layer=figures keeps only the people, layer=device only the screen + its 3D moves */
+body.layer-figures .st-display, body.layer-figures .st-brand, body.layer-figures .chap, body.layer-figures .touch, body.layer-figures .st-floor { display: none !important; }
+body.layer-device .cast, body.layer-device .st-brand, body.layer-device .chap, body.layer-device .st-floor { display: none !important; }
