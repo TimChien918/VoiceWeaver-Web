@@ -32,7 +32,8 @@ const argv = process.argv.slice(2);
 const flag = (n) => argv.includes(`--${n}`);
 const opt = (n, d) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.split('=')[1] : d; };
 const MASTER = flag('master');
-const P = MASTER ? { name: 'master', w: 3840, h: 2160, fps: 60, samples: 10, tex: 3 } : { name: 'preview', w: 1920, h: 1080, fps: 30, samples: 6, tex: 2 };
+// Master: the 3D flight is rendered at 1080p60 and scaled ×2 in the 4K page; its landing frame crossfades into the crisp 2D UI.
+const P = MASTER ? { name: 'master', w: 1920, h: 1080, fps: 60, samples: 8, tex: 3 } : { name: 'preview', w: 1920, h: 1080, fps: 30, samples: 6, tex: 2 };
 const SAMPLES = Number(opt('samples', P.samples));
 const SHOTS = opt('only', 'opening,closing').split(',');
 const DUR = { opening: 8, closing: 6.5 };   // must match devices.py and the film (opening lt 12–20, closing lt 0–6.5)
@@ -76,7 +77,7 @@ function run(args) {
     const p = spawn(PY, [SCRIPT, '--', ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
     let last = '';
     p.stdout.on('data', (b) => {
-      for (const line of b.toString().split('\n')) if (line.startsWith('[blender]')) { last = line; process.stdout.write(`\r  ${line.slice(10).padEnd(70)}`); }
+      for (const line of b.toString().split('\n')) if (line.includes('Cycles GPU') || line.includes('unavailable, using CPU')) process.stdout.write(`\n  ${line.trim()}\n`); else if (line.startsWith('[blender]')) { last = line; process.stdout.write(`\r  ${line.slice(10).padEnd(70)}`); }
     });
     p.on('close', (c) => { process.stdout.write('\n'); c === 0 ? res(last) : rej(new Error(`devices.py exited ${c}`)); });
   });
