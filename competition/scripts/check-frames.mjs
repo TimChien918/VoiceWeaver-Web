@@ -66,15 +66,19 @@ check('A', '每 10 秒抽一張的總覽表', true, 'A_uniform.jpg（由左至�
 
 // ── B ──
 console.log('B 高動態精抽');
-const meta = join(DIR, 'ydif.txt');
-ff(['-i', VIDEO, '-vf', `scale=320:-2,signalstats,metadata=print:key=lavfi.signalstats.YDIF:file=${meta}`, '-f', 'null', '-']);
-const lines = readFileSync(meta, 'utf8').split('\n');
+// Per-frame mean |ΔY| computed here from raw decoded frames (320 px wide, grey). ffmpeg's signalstats YDIF /
+// tblend report phantom one-frame spikes around B-frames on static shots, so the difference is measured directly.
+const probeJ = JSON.parse(spawnSync(process.env.FFPROBE || 'ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate', '-of', 'json', VIDEO], { encoding: 'utf8' }).stdout).streams[0];
+const RW = 320, RH = Math.round((probeJ.height / probeJ.width) * RW / 2) * 2, FR = probeJ.r_frame_rate.split('/').map(Number);
+const raw = spawnSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-i', VIDEO, '-vf', `scale=${RW}:${RH}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 2 ** 31 }).stdout;
+const FS = RW * RH, NF = Math.floor(raw.length / FS);
 const series = [];
-for (let i = 0; i < lines.length; i++) {
-  const m = lines[i].match(/pts_time:([\d.]+)/);
-  if (m) { const v = (lines[i + 1] || '').match(/YDIF=([\d.]+)/); if (v) series.push({ t: +m[1], d: +v[1] }); }
+for (let i = 1; i < NF; i++) {
+  let sum = 0;
+  const o = i * FS, q = (i - 1) * FS;
+  for (let k = 0; k < FS; k++) sum += Math.abs(raw[o + k] - raw[q + k]);
+  series.push({ t: (i * FR[1]) / FR[0], d: sum / FS });
 }
-rmSync(meta);
 const fps = series.length > 1 ? Math.round(1 / (series[1].t - series[0].t)) : 30;
 const peaks = [];
 for (const p of [...series].sort((a, b) => b.d - a.d)) { if (peaks.length >= 12) break; if (peaks.every((q) => Math.abs(q.t - p.t) > 1.5)) peaks.push(p); }
