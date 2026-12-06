@@ -100,31 +100,12 @@ html[data-theme="dark"]{ color-scheme: dark;
   --shadow-rgb: 0 0 0; --shadow-k: 2.6; --hero-a:#24604f; --hero-b:#0f2a22; }
 html[data-theme="light"]{ --hero-a:#2f6f5e; --hero-b:#163a30; }
 
-/* ── 視覺風格（與 App 的 AppPalette 同色值）──
+/* ── 視覺（與 App 的 AppPalette 同色值）──
    預設＝「語織者」品牌風，深淺交給上面的 prefers-color-scheme 與 data-theme 決定
    （app.js 在預設風格時不設 data-style）。若在預設這裡把 --bg 寫死，「跟隨系統」
    和「淺色」就會全部失效（曾經如此）。
    另外三種本身綁定深淺（可愛與簡約是淺色、動漫是深色），所以 bg/card/fg 一起定死；
    深色模式另外設的變數（陰影、文字主色…）也要在這裡蓋回去，否則會漏進淺色風格。 */
-html[data-style="cute"]{    /* 可愛風（兒童）：奶油粉底 + 玫瑰粉 */
-  color-scheme: light;
-  --bg:#fff5f7; --card:#fff; --fg:#4a2e3a; --muted:#8f6b7b; --line:#f2dfe5;
-  --accent:#ff5c8a; --accent-ink:#c7335f; --on-accent:#fff; --accent2:#2fb57d; --danger:#e5383b;
-  --gold:#ffc46b; --pick-bg:#ffd1de; --pick-fg:#5a1f33; --ring:#c7335f;
-  --shadow-rgb: 140 40 80; --shadow-k: .9; --hero-a:#ff7aa0; --hero-b:#d63f6e; }
-html[data-style="anime"]{   /* 動漫風（青少年）：深紫黑 + 櫻粉 */
-  color-scheme: dark;
-  --bg:#0d0b1a; --card:#1c1830; --fg:#f6f2ff; --muted:#b6a6d6; --line:#2b2445;
-  --accent:#ff6fb5; --accent-ink:#ff8cc4; --on-accent:#2a0b1c; --accent2:#3de0a0; --danger:#ff453a;
-  --gold:#ffd27a; --pick-bg:#3de0a0; --pick-fg:#062a1c; --ring:#ff8cc4;
-  --shadow-rgb: 0 0 0; --shadow-k: 2.6; --hero-a:#4a2f7a; --hero-b:#1a1233; }
-html[data-style="minimal"]{ /* 簡約風：iOS 淺色系統色，高對比低干擾 */
-  color-scheme: light;
-  --bg:#f2f2f7; --card:#fff; --fg:#1c1c1e; --muted:#6c6c70; --line:#e2e2e7;
-  --accent:#007aff; --accent-ink:#0062cc; --on-accent:#fff; --accent2:#34c759; --danger:#ff3b30;
-  --gold:#ffcc00; --pick-bg:#34c759; --pick-fg:#fff; --ring:#0062cc;
-  --shadow-rgb: 0 0 0; --shadow-k: .7; --hero-a:#1c84ff; --hero-b:#0050b8; }
-
 /* 高對比（無障礙）：純黑底＋最高彩度文字，給視力弱、低視能使用者。
    放在最後並用 !important——它必須壓過任何風格，這是無障礙保底。 */
 html[data-contrast="high"]{
@@ -899,10 +880,6 @@ html[data-contrast="high"] .setrow-ico{ background:#000; border:2px solid #fff; 
 .setback:active{ transform:scale(.97); }
 .setback-chev{ font-size:26px; line-height:1; margin-top:-3px; }
 
-/* ── 自動演示 ─────────────────────────────────────────────────────────
-   覆蓋層本身要 pointer-events:none：演示是自己跑的，滑鼠不該被它擋住，
-   只有 Stop 那顆按鈕例外。 */
-
 /* 意圖確認卡（內嵌版）。以前是 .modal 彈窗，會把候選句整個蓋掉——
    而使用者要確認的正是「我選的是不是這一句」，蓋住它等於把判斷依據拿走。
    改成長在結果卡裡，與 App 的 AacPendingConfirmCard 一致。
@@ -1056,7 +1033,7 @@ body.kiosk-on .scan-bar{ z-index:45; }
   .sos-card #quickSos{ flex-direction:column; }
   .sos-card .sos-btn{ flex:0 0 auto; width:100%; }
   /* 報表：趨勢圖兩張並排 */
-  .panel.dash:not(.hidden){ display:grid; grid-template-columns:1fr 1fr; align-items:start; }
+  .panel.dash:not(.hidden){ display:grid; grid-template-columns:1fr 1fr; align-items:stretch; }
   .panel.dash > .page-head, .panel.dash > .dash-toolbar, .panel.dash > .dash-kpi, .panel.dash > .dash-wide{ grid-column:1 / -1; }
   /* 復健：說故事與最近練習並排 */
   .aac-combo{ top:calc(var(--topbar-h) + 12px); }

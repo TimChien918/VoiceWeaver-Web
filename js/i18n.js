@@ -346,7 +346,7 @@ export const STRINGS = {
   "crisis.sysVoiceTooShort":{ "zh-TW":"語音太短，未送出。", "en":"That was too short — nothing was sent.", "ja":"音声が短すぎるため送信しませんでした。", "ko":"음성이 너무 짧아 보내지 않았어요." },
   "crisis.sysVoiceFail":    { "zh-TW":"語音沒送出去，請再試一次。", "en":"The voice message didn't go through — please try again.", "ja":"音声を送信できませんでした。もう一度お試しください。", "ko":"음성을 보내지 못했어요. 다시 시도해 주세요." },
   "set.familyPhone":{ "zh-TW":"家人電話（危機時直撥）", "en":"Family phone (crisis call)", "ja":"家族の電話（危機時通話）", "ko":"가족 전화 (위기 통화)" },
-  "story.title":  { "zh-TW":"▌ 圖片說故事", "en":"▌ Tell a story from pictures", "ja":"▌ 絵で物語を話す", "ko":"▌ 그림으로 이야기하기" },
+  "story.title":  { "zh-TW":"圖片說故事", "en":"Tell a story from pictures", "ja":"絵で物語を話す", "ko":"그림으로 이야기하기" },
   "story.ask":    { "zh-TW":"請看圖說一段故事：「{title}」", "en":"Look and tell a story: \"{title}\"", "ja":"絵を見て物語を：「{title}」", "ko":"그림 보고 이야기: \"{title}\"" },
   "story.shuffle":{ "zh-TW":"換一組", "en":"Shuffle", "ja":"別の組", "ko":"다른 세트" },
   "story.ph":     { "zh-TW":"用文字或語音說出這個故事…", "en":"Tell the story by text or voice…", "ja":"文字か音声で物語を…", "ko":"텍스트나 음성으로 이야기를…" },
@@ -428,7 +428,7 @@ export const STRINGS = {
   "report.tgAvg":     { "zh-TW":"📈 平均分數：{v} / 100", "en":"📈 Average score: {v} / 100", "ja":"📈 平均点：{v} / 100", "ko":"📈 평균 점수: {v} / 100" },
   "report.tgPositive":{ "zh-TW":"💖 正向情緒字眼：{v} 次", "en":"💖 Positive words: {v}", "ja":"💖 前向きな言葉：{v} 回", "ko":"💖 긍정 표현: {v}회" },
   "report.tgFrom":    { "zh-TW":"（由網頁版傳送）", "en":"(sent from the web version)", "ja":"（ウェブ版から送信）", "ko":"(웹 버전에서 전송)" },
-  "footer": { "zh-TW":"語織者 VoiceWeaver 網頁輕量版 · 純 API/瀏覽器、無本地運算", "en":"VoiceWeaver web lite · API/browser only, no on-device compute", "ja":"VoiceWeaver（語織者）ウェブ軽量版 · API/ブラウザのみ、端末計算なし", "ko":"VoiceWeaver（語織者）웹 라이트 · API/브라우저 전용, 기기 연산 없음" },
+  "footer": { "zh-TW":"VoiceWeaver 語織者 網頁版 · 瀏覽器即可使用，可選用 WebGPU 在本機執行 AI", "en":"VoiceWeaver web · runs in the browser, with optional on-device AI via WebGPU", "ja":"VoiceWeaver（語織者）ウェブ版 · ブラウザだけで動作、WebGPU による端末内 AI も選べます", "ko":"VoiceWeaver（語織者）웹 · 브라우저만으로 사용, WebGPU로 기기 내 AI도 선택 가능" },
 };
 
 function pick(entry, lang){

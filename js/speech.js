@@ -1,9 +1,9 @@
 // TTS / STT：預設用瀏覽器原生 Web Speech API（免金鑰）；
-// 若開啟「本地語音引擎」且連得上語音中心，則改用 GPT-SoVITS 角色語音。
-import { state } from "./store.js?v=1.7.0";
-import { runTts, stopCloudTts, hasCloudTts } from "./providers.js?v=1.7.0";
-import { t } from "./i18n.js?v=1.7.0";
-import { sanitizeForSpeech } from "./safety.js?v=1.7.0";
+// 瀏覽器語音與雲端 TTS 的朗讀層。
+import { state } from "./store.js?v=1.7.1";
+import { runTts, stopCloudTts, hasCloudTts } from "./providers.js?v=1.7.1";
+import { t } from "./i18n.js?v=1.7.1";
+import { sanitizeForSpeech } from "./safety.js?v=1.7.1";
 
 // 讓上層（app.js）注入 toast，好把「本地語音失敗、已退回瀏覽器語音」的原因顯示出來，
 // 不再靜默吞錯——否則使用者只覺得「連上了卻無法合成」，看不到真正原因。
@@ -77,7 +77,7 @@ function _cloudOrWebSpeak(text){
 }
 
 /**
- * **直接用瀏覽器內建語音，不走電腦端 GPT-SoVITS。**
+ * **直接用瀏覽器內建語音。**
  *
  * 給「快速求救」那三顆用（我痛／喝水／廁所）。那三顆存在的理由就是
  * 「現在就要讓旁邊的人聽懂」——走一般發聲路徑的話，開了專屬聲音的人
