@@ -3,7 +3,7 @@
 //       data-i18n-html="key"（譯 innerHTML，給含 <code> 的說明用）。
 
 export const STRINGS = {
-  // 產品名「語織者 VoiceWeaver」（2026-11 曾更名為 Speak My Life，後改回）。
+  // 產品名「語織者 VoiceWeaver」。
   // 只有看得到的名字與網址改回 VoiceWeaver；改名期間換的識別名沿用：Drive 根資料夾 Speak-My-Life/、localStorage 鍵 sml_*。
   // 更早的舊資料由 migrate.js（本機鍵）與 drive.js 的 speakMyLifeRoot（Drive 資料夾）處理。
   // app.short 給 topbar／版本號這種窄位置用。

@@ -15,7 +15,7 @@ import { t } from "./i18n.js?v=1.7.0";
 export const LLM_PROVIDERS = {
   pollinations:{ label:"Pollinations", labelKey:"prov.pollinationsFree", needsKey:false, model:"openai" },
   gemini:     { label:"Google Gemini", labelKey:"prov.geminiKey", needsKey:true, model:"gemini-3.5-flash" },
-  groq:       { label:"Groq",           needsKey:true,  model:"qwen/qwen3.6-27b" },
+  groq:       { label:"Groq",           needsKey:true,  model:"openai/gpt-oss-120b" },
   openrouter: { label:"OpenRouter",     needsKey:true,  model:"qwen/qwen3-14b" },
   deepseek:   { label:"DeepSeek",       needsKey:true,  model:"deepseek-chat" },
   mistral:    { label:"Mistral",        needsKey:true,  model:"mistral-small-latest" },
