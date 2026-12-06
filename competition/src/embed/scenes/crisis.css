@@ -1,0 +1,78 @@
+/* 危機求助 scene — calm: danger colour only on the SOS control itself */
+.scn-crisis { overflow: hidden; }
+.cr-amb { position: absolute; inset: 0; pointer-events: none; opacity: calc(min(1, var(--transp) * 2.2) * (1 - var(--lv))); }
+.cr-amb i { position: absolute; display: block; border-radius: 50%; filter: blur(100px); }
+.cr-amb i:nth-child(1) { left: 2%; top: 14%; width: 50%; height: 70%; background: oklch(0.87 0.09 190 / .6); }
+.cr-amb i:nth-child(2) { right: 0; top: 24%; width: 46%; height: 64%; background: oklch(0.88 0.07 235 / .55); }
+
+.cr-sos { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; }
+.cr-ring { position: absolute; transform: translate(-50%, -50%); left: 0; top: 0; overflow: visible; }
+.cr-ring circle { fill: none; }
+.cr-track { stroke: var(--seg); stroke-width: 18; }
+.cr-prog { stroke: var(--danger); stroke-width: 18; stroke-linecap: round; }
+.cr-wave { position: absolute; left: -190px; top: -190px; width: 380px; height: 380px; border-radius: 50%; border: 6px solid color-mix(in oklab, var(--danger) 55%, transparent); }
+.cr-arcs { position: absolute; top: -60px; }
+.cr-arcs.l { left: -340px; }
+.cr-arcs.r { left: 280px; }
+.cr-arcs path { fill: none; stroke: color-mix(in oklab, var(--danger) 75%, var(--ink)); stroke-width: 7; stroke-linecap: round; }
+.cr-btn { position: absolute; left: 0; top: 0; margin: -190px 0 0 -190px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #FFFFFF;
+  background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--danger) 82%, #FFFFFF), var(--danger) 70%);
+  box-shadow: 0 30px 70px -20px color-mix(in oklab, var(--danger) 70%, transparent), inset 0 2px 0 #FFFFFF55, 0 0 0 calc(var(--hc) * 2) #FFFFFF; }
+.cr-ic { display: grid; place-items: center; height: 100px; }
+.cr-ic.ok { position: absolute; top: 74px; left: 0; right: 0; }
+.cr-l { font-size: 64px; font-weight: 850; letter-spacing: .08em; line-height: 1.1; }
+.cr-sub { font-style: normal; font-size: 28px; font-weight: 700; opacity: .92; min-height: 40px; }
+.cr-sub.count { font-family: var(--mono); font-size: 40px; }
+.cr-finger { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; background: color-mix(in oklab, #FFFFFF 55%, transparent); border: 4px solid #FFFFFFCC; box-shadow: 0 8px 24px #00000033; }
+
+.cr-hint, .cr-sent { position: absolute; left: 0; top: 0; width: 0; display: flex; justify-content: center; white-space: nowrap; z-index: 3; }
+.cr-hint > *, .cr-sent > * { flex: none; }
+.cr-hint { gap: 12px; align-items: center; color: var(--muted); }
+.cr-hint b { font-size: 32px; font-weight: 700; }
+.cr-hint span { color: var(--accent-text); display: grid; place-items: center; }
+.cr-sent { gap: 12px; align-items: center; color: var(--accent-text); }
+.cr-sent span { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+.cr-sent b { font-size: 36px; font-weight: 800; color: var(--ink); }
+.port .cr-hint b { font-size: 42px; }
+.port .cr-sent b { font-size: 46px; }
+
+.cr-card { border-radius: 34px; display: flex; align-items: center; gap: 24px; padding: 0 30px 0 22px; z-index: 2; }
+.cr-check { margin-left: auto; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; flex: none; font-style: normal; background: var(--seg); color: transparent; transform: scale(.85); }
+.cr-card.ok .cr-check { background: var(--accent); color: var(--accent-ink); transform: none; box-shadow: 0 0 0 calc(5px + max(var(--cb), var(--lv)) * 2px) color-mix(in oklab, var(--accent) 22%, transparent); }
+
+.cr-loc { padding-left: 18px; }
+.cr-mini { width: 250px; height: calc(100% - 36px); border-radius: 24px; overflow: hidden; flex: none; box-shadow: inset 0 0 0 1px var(--hair); }
+.cr-mini .mm-g { fill: color-mix(in oklab, var(--solid) 92%, var(--ink)); }
+.cr-mini .mm-park { fill: color-mix(in oklab, var(--green) 26%, var(--solid)); }
+.cr-mini .mm-r path { fill: none; stroke: var(--solid); stroke-width: 12; stroke-linecap: round; }
+.cr-mini .mm-halo { fill: color-mix(in oklab, var(--accent) 30%, transparent); }
+.cr-mini .mm-dot { fill: var(--accent); stroke: var(--solid); stroke-width: 4; }
+.cr-loc-t { display: flex; flex-direction: column; gap: 6px; }
+.cr-loc-t em { font-style: normal; font-size: 24px; color: var(--muted); font-weight: 650; }
+.cr-loc-t b { font-size: 40px; font-weight: 800; }
+.cr-coord { font-size: 24px; color: var(--accent-text); font-weight: 700; }
+
+.cr-ava { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; background: var(--seg); color: var(--accent-text); flex: none; }
+.cr-ct { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cr-ct b { font-size: 36px; font-weight: 800; white-space: nowrap; }
+.cr-ct span { font-size: 22px; color: var(--muted); font-weight: 600; }
+.cr-st { margin-left: auto; font-style: normal; font-size: 26px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.cr-contact .cr-check { margin-left: 18px; }
+.cr-contact.ok .cr-st { color: var(--accent-text); }
+
+.cr-call-ic { position: relative; width: 104px; height: 104px; flex: none; }
+.cr-call-ic > i { position: absolute; inset: 0; border-radius: 50%; border: 5px solid color-mix(in oklab, var(--accent) 60%, transparent); }
+.cr-call-ic > b { position: absolute; inset: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+.cr-cs { font-style: normal; font-size: 28px; color: var(--muted); font-weight: 700; }
+.cr-call.live .cr-cs { color: var(--accent-text); }
+.cr-timer { margin-left: auto; font: 700 48px/1 var(--mono); letter-spacing: -0.02em; color: var(--ink); }
+
+.port .cr-ct b { font-size: 44px; }
+.port .cr-ct span { font-size: 28px; }
+.port .cr-st { font-size: 32px; }
+.port .cr-loc-t b { font-size: 46px; }
+.port .cr-loc-t em, .port .cr-coord { font-size: 28px; }
+.port .cr-ava { width: 88px; height: 88px; }
+.port .cr-timer { font-size: 60px; }
+.port .cr-cs { font-size: 34px; }
+.port .cr-mini { width: 280px; }

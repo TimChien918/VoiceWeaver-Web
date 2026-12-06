@@ -1,0 +1,54 @@
+/* 復健分析 — calm derivation panels. Teal carries the data; warm amber only on the final score / today's point. */
+.scn-analysis { background: radial-gradient(1100px 700px at 50% 50%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 70%), var(--bg); }
+.an-svg { position: absolute; inset: 0; overflow: visible; }
+.an-svg text { font-family: var(--font); fill: var(--ink); }
+.an-card { fill: color-mix(in oklab, var(--solid) 92%, transparent); stroke: var(--hair); stroke-width: 1.5; filter: drop-shadow(0 10px 28px color-mix(in oklab, var(--ink) 7%, transparent)); }
+.an-title { font-size: 26px; font-weight: 700; }
+.an-ax { font: 600 20px var(--mono); fill: var(--muted) !important; }
+.an-axis { stroke: var(--hair); stroke-width: 2; }
+.an-grid { stroke: var(--hair); stroke-width: 1.5; stroke-dasharray: 4 8; }
+.an-wave { fill: var(--accent); stroke: none; }
+.an-syl { font-size: 30px; font-weight: 700; }
+.an-win { fill: color-mix(in oklab, var(--accent) 14%, transparent); stroke: var(--accent-text); stroke-width: 3; }
+.an-hann { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 7; }
+.an-fraw { fill: none; stroke: color-mix(in oklab, var(--ink) 28%, transparent); stroke-width: 2; }
+.an-fwin { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+.an-bin { fill: color-mix(in oklab, var(--accent) 78%, var(--solid)); }
+.an-tri { fill: none; stroke: var(--accent-text); stroke-width: 2; stroke-linejoin: round; }
+.an-mel { fill: var(--accent); }
+.an-cell.cur { stroke: var(--accent-text); stroke-width: 1.5; }
+.an-hcur { fill: var(--accent-text); }
+.an-path-h { fill: none; stroke: var(--solid); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.an-path { fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.an-pdot { fill: var(--solid); stroke: var(--ink); stroke-width: 4; }
+.an-read { font: 700 26px var(--mono); }
+.an-ring-t { fill: none; stroke: var(--seg); stroke-width: 22; }
+.an-ring { fill: none; stroke: var(--gold); stroke-width: 22; stroke-linecap: round; }
+.an-num { font: 800 112px var(--mono); fill: var(--ink); letter-spacing: -.03em; }
+.an-form { font: 600 21px var(--mono); fill: var(--muted) !important; }
+.an-vp-c { fill: color-mix(in oklab, var(--accent) 12%, var(--solid)); stroke: color-mix(in oklab, var(--accent) 45%, transparent); stroke-width: 2; }
+.an-vp-o { fill: none; stroke: var(--hair); stroke-width: 1.5; stroke-dasharray: 3 9; }
+.an-vpb { stroke: color-mix(in oklab, var(--accent) 82%, var(--solid)); stroke-width: 7; stroke-linecap: round; }
+.an-vpb.k { stroke: var(--accent-text); }
+.an-vp-t { font: 700 30px var(--mono); fill: var(--accent-text) !important; }
+.an-wline { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+.an-wdot { fill: var(--solid); stroke: var(--accent); stroke-width: 4; }
+.an-wdot.last { fill: var(--gold); stroke: var(--solid); stroke-width: 4; }
+.an-wdot.last.hot { filter: drop-shadow(0 0 10px color-mix(in oklab, var(--gold) 70%, transparent)); }
+.an-wval { font: 700 22px var(--mono); fill: var(--muted) !important; }
+.an-wval.last { font-size: 34px; fill: var(--gold-text) !important; }
+
+/* Step caption: number + name, seven progress dots */
+.an-cap { position: absolute; left: 0; right: 0; top: 962px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.an-cap-row { display: flex; align-items: center; gap: 16px; font-size: 32px; }
+.an-cap-n { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 800 24px var(--mono); background: var(--accent); color: var(--accent-ink); }
+.an-cap-t { font-weight: 700; }
+.an-dots { display: flex; gap: 12px; }
+.an-dots i { width: 12px; height: 12px; border-radius: 6px; background: var(--seg); }
+.an-dots i.done { background: color-mix(in oklab, var(--accent) 45%, transparent); }
+.an-dots i.on { width: 36px; background: var(--accent); }
+.scn-analysis.port .an-cap { top: 1960px; gap: 24px; }
+.scn-analysis.port .an-cap-row { font-size: 46px; gap: 22px; }
+.scn-analysis.port .an-cap-n { width: 68px; height: 68px; font-size: 34px; }
+.scn-analysis.port .an-dots i { width: 18px; height: 18px; border-radius: 9px; }
+.scn-analysis.port .an-dots i.on { width: 54px; }

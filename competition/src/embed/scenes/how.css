@@ -1,0 +1,85 @@
+/* 運作原理 — isometric machine. Four tones per solid from the theme tokens: top (lightest), front, side, edges. */
+.scn-how {
+  --t1: color-mix(in oklab, var(--solid), var(--ink) 2%);
+  --t2: color-mix(in oklab, var(--solid), var(--ink) 9%);
+  --t3: color-mix(in oklab, var(--solid), var(--ink) 17%);
+  --edge-c: color-mix(in oklab, var(--ink) 42%, transparent);
+  --ac1: color-mix(in oklab, var(--accent) 62%, var(--solid));
+  --ac2: color-mix(in oklab, var(--accent) 85%, var(--solid));
+  --ac3: color-mix(in oklab, var(--accent), var(--ink) 18%);
+  background:
+    radial-gradient(1200px 700px at 50% 55%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%),
+    var(--bg);
+}
+.how-svg { position: absolute; inset: 0; overflow: visible; }
+.how-svg polygon, .how-svg path { stroke: var(--edge-c); stroke-width: 1; stroke-linejoin: round; }
+.how-svg .f1 { fill: var(--t1); }
+.how-svg .f2 { fill: var(--t2); }
+.how-svg .f3 { fill: var(--t3); }
+.how-svg .cy { fill: var(--t2); }
+.how-svg .lo.f1 { fill: var(--t2); } .how-svg .lo.f2, .how-svg .lo.cy { fill: var(--t3); } .how-svg .lo.f3 { fill: color-mix(in oklab, var(--t3), var(--ink) 8%); }
+.how-svg .base.f1 { fill: color-mix(in oklab, var(--solid), var(--ink) 4%); }
+.how-svg .ac.f1 { fill: var(--ac1); } .how-svg .ac.f2, .how-svg .ac.cy { fill: var(--ac2); } .how-svg .ac.f3 { fill: var(--ac3); }
+.how-svg .belt.f1 { fill: color-mix(in oklab, var(--ink) 70%, var(--solid)); } .how-svg .belt.f2 { fill: color-mix(in oklab, var(--ink) 78%, var(--solid)); } .how-svg .belt.f3 { fill: color-mix(in oklab, var(--ink) 85%, var(--solid)); }
+.how-svg .plate.f1, .how-svg .plate.f2 { fill: color-mix(in oklab, var(--solid), var(--ink) 4%); }
+.how-svg .card.f2 { fill: var(--solid); } .how-svg .card.f1 { fill: var(--t1); } .how-svg .card.f3 { fill: var(--t2); }
+.how-svg .rim { fill: none; stroke: color-mix(in oklab, var(--ink) 16%, transparent); }
+.how-svg .screw { fill: var(--t3); stroke: var(--edge-c); stroke-width: .8; }
+.how-svg .tick { stroke: color-mix(in oklab, var(--ink) 35%, transparent); stroke-width: 1; }
+.how-svg .tick.maj { stroke: color-mix(in oklab, var(--ink) 60%, transparent); stroke-width: 1.4; }
+.how-svg text { font-family: var(--font); fill: var(--ink); stroke: none; }
+.how-svg .eng { font-size: 15px; font-weight: 700; letter-spacing: .12em; fill: color-mix(in oklab, var(--ink) 70%, transparent); }
+.how-svg .eng.top { font-size: 22px; fill: color-mix(in oklab, var(--ink) 55%, transparent); }
+.how-svg .chip-t { font-size: 11px; font-weight: 700; fill: var(--accent-ink); }
+.how-svg .tok-t { font-size: 15px; font-weight: 800; }
+.how-tok .ac ~ .tok-t, .how-tok .tok-t { fill: var(--ink); }
+.how-svg .grille { fill: none; stroke: color-mix(in oklab, var(--ink) 30%, transparent); stroke-width: .9; }
+.how-svg .card-ic path { fill: none; stroke: var(--accent-ink); stroke-width: 1.6; }
+.how-svg .roller { fill: var(--t3); }
+.how-svg .belt-run { stroke: color-mix(in oklab, var(--solid) 70%, transparent); stroke-width: 3; stroke-dasharray: 3 13; stroke-linecap: round; }
+.how-svg .lens-ring { fill: var(--t3); } .how-svg .lens { fill: color-mix(in oklab, var(--accent) 70%, var(--ink)); }
+.how-svg .dial { fill: var(--solid); stroke-width: 1.4; }
+.how-svg .dtick { stroke: color-mix(in oklab, var(--ink) 55%, transparent); stroke-width: 1; }
+.how-svg .hand-h, .how-svg .hand-m { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.how-svg .hand-m { stroke-width: 1.8; } .how-svg .hand-c { fill: var(--ink); }
+.how-svg .pin { fill: var(--accent); stroke: color-mix(in oklab, var(--accent), var(--ink) 30%); }
+.how-svg .pin-dot { fill: var(--solid); stroke: none; }
+.how-svg .ping { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+.how-svg .flash { fill: var(--t3); }
+.how-flash.on .flash { fill: color-mix(in oklab, var(--solid), #fff 60%); filter: drop-shadow(0 0 8px color-mix(in oklab, var(--accent) 60%, transparent)); }
+.how-svg .warp { stroke-width: 1.5; } .how-svg .warp.a { stroke: color-mix(in oklab, var(--accent) 80%, transparent); } .how-svg .warp.b { stroke: color-mix(in oklab, var(--gold) 85%, transparent); }
+.how-svg .cloth { fill: color-mix(in oklab, var(--accent) 16%, var(--solid)); stroke: color-mix(in oklab, var(--accent) 50%, transparent); }
+.how-svg .weft { stroke-width: 2; } .how-svg .weft.a { stroke: color-mix(in oklab, var(--accent) 75%, transparent); } .how-svg .weft.b { stroke: color-mix(in oklab, var(--gold) 70%, transparent); }
+.how-svg .hed { stroke: color-mix(in oklab, var(--ink) 45%, transparent); stroke-width: 1.2; }
+.how-svg .loom-t { font-family: var(--mono); font-size: 14px; font-weight: 700; letter-spacing: .2em; fill: var(--accent-ink); }
+.how-glow.on .loom-t { filter: drop-shadow(0 0 4px color-mix(in oklab, var(--accent) 80%, transparent)); }
+.how-svg .rail { stroke: color-mix(in oklab, var(--ink) 40%, transparent); stroke-width: 2; }
+.how-svg .card-n { font-family: var(--mono); font-size: 24px; font-weight: 800; fill: var(--accent-text); }
+.how-svg .card-l { font-size: 15px; font-weight: 600; }
+.how-card.sel .card.f2 { stroke: var(--gold); stroke-width: 3; }
+.how-card.sel .card-n { fill: var(--gold-text); }
+.how-card.dim { opacity: .55; }
+.how-lamp .gchk path { fill: none; stroke: var(--accent-text); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.how-lamp.on .ac.f1 { fill: color-mix(in oklab, var(--accent), #fff 35%); filter: drop-shadow(0 0 10px color-mix(in oklab, var(--accent) 70%, transparent)); }
+.how-svg .woofer { fill: var(--t3); } .how-svg .woofer-c { fill: color-mix(in oklab, var(--ink) 70%, var(--solid)); }
+.how-svg .badge { fill: color-mix(in oklab, var(--accent) 12%, var(--solid)); stroke: color-mix(in oklab, var(--accent) 50%, transparent); }
+.how-svg .vpb { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+.how-svg .vpb.k { stroke: var(--accent-text); stroke-width: 3; }
+.how-svg .sring { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+
+/* Stepper (legend) + readout */
+.how-steps { position: absolute; display: flex; gap: 14px; justify-content: center; left: 0; right: 0; top: 918px; }
+.how-chip { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 22px 0 12px; border-radius: 32px; border: 2px solid var(--hair); background: var(--solid); color: var(--muted); font-size: 24px; }
+.how-chip b { font-weight: 700; }
+.how-chip .hc-n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 18px var(--mono); background: var(--seg); color: var(--muted); }
+.how-chip .hc-ic { display: grid; place-items: center; }
+.how-chip.done { color: var(--ink); }
+.how-chip.done .hc-n { background: color-mix(in oklab, var(--accent) 20%, transparent); color: var(--accent-text); }
+.how-chip.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.how-chip.on .hc-n { background: color-mix(in oklab, var(--accent-ink) 22%, transparent); color: var(--accent-ink); }
+.how-read { position: absolute; left: 0; right: 0; top: 1006px; text-align: center; font: 600 24px var(--mono); color: var(--muted); letter-spacing: .02em; }
+
+.scn-how.port .how-steps { flex-direction: column; align-items: stretch; top: 1500px; left: 150px; right: 150px; gap: 22px; }
+.scn-how.port .how-chip { height: 100px; border-radius: 50px; font-size: 40px; padding: 0 36px 0 18px; gap: 20px; }
+.scn-how.port .how-chip .hc-n { width: 56px; height: 56px; font-size: 28px; }
+.scn-how.port .how-read { top: 2290px; font-size: 30px; padding: 0 60px; line-height: 1.6; }
